@@ -18,20 +18,20 @@ Alles läuft lokal in deinem Browser. Es werden keine Dateien hochgeladen und ke
 - Nie ruckartig oder zu tief fahren: Stift, Halter, Düse und Bett können beschädigt werden.
 
 ### 2. Stifthalter wieder entfernen
-Das Homing darf **nicht** mit montiertem Stifthalter stattfinden, da der Kopf dabei das Bett anfährt und abtastet.
+Das Homing darf **nicht** mit montiertem Stifthalter stattfinden, da der Kopf dabei das Bett anfährt und abtastet. Mit dem Halter ist außerdem der vordere Bereich des Druckbetts nicht erreichbar. Die Y-Untergrenze lässt den Maschinenursprung unverändert: Bei einem 256-mm-Bett und Y-Minimum 40 mm sind Y40 bis Y256 (216 mm) erreichbar. Die tatsächliche Grenze vorab prüfen und bei Bedarf Sicherheitsabstand einplanen.
 
 ### 3. G-Code mit dem Programm erstellen
 1. Die Seite öffnen und eine SVG-Datei laden (oder ins Fenster ziehen).
-2. Papier- und Druckbettgröße sowie die Lage der linken unteren Papierecke eintragen.
+2. Papier- und Druckbettgröße sowie die Lage der linken unteren Papierecke eintragen. Die **Y-Untergrenze mit Halter** prüfen (Standard 40 mm; für Zeichnen und Schneiden separat gespeichert).
 3. Größe, Drehung, Versatz und Zeichenart wählen. In der Vorschau und mit der Simulation das Ergebnis prüfen.
 4. Die notierten Werte bei **Z Stift oben** und **Z Stift unten** (gelbes Feld) eintragen.
 5. „G-Code speichern …“ klicken, die beiden Z-Höhen bestätigen. Es werden zwei Dateien erzeugt:
    - `…_Teil1_Homing.gcode`
    - `…_Teil2_Zeichnen.gcode`
-6. Beide Dateien auf den Drucker bringen (je nach Gerät per USB-Stick, Netzwerk oder Bambu Studio). Je nach Drucker wird eine rohe `.gcode`-Datei eventuell nicht akzeptiert.
+6. Die rote Y-Sperrzone in der Vorschau darf von keiner Fahrbahn betreten werden (die Grenzlinie selbst ist erlaubt). „Einpassen“ berücksichtigt sie; bei einer Verletzung wird der Export blockiert, auch wenn das Zuschneiden am Papierrand aus ist. Beide Dateien auf den Drucker bringen (je nach Gerät per USB-Stick, Netzwerk oder Bambu Studio). Je nach Drucker wird eine rohe `.gcode`-Datei eventuell nicht akzeptiert.
 
 ### 4. Teil 1 ausführen (Homing, **ohne** Stifthalter)
-Teil 1 starten. Der Drucker referenziert sich, das Bett fährt anschließend ein Stück nach unten. Warten, bis der Vorgang beendet ist.
+Teil 1 starten. Der Drucker referenziert sich, das Bett fährt anschließend ein Stück nach unten und der Kopf fährt ohne Halter in die Mitte des erreichbaren XY-Bereichs. Warten, bis der Vorgang beendet ist.
 
 ### 5. Stifthalter montieren
 Stifthalter mit Stift anbringen, **ohne** den Kopf per Hand stark zu verschieben. Papier prüfen. Stift und Halter auf festen Sitz prüfen.
