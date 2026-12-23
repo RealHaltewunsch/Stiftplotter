@@ -94,3 +94,20 @@ test('changing the comparison selector immediately rebuilds the selected pattern
     assert.equal(state.cleared[0],42);
   }
 });
+
+test('closed outer frame is the first plotted path in every comparison mode, including G-code', () => {
+  for(const testVariant of [0,1,2]) {
+    const params={...p,testVariant}, r=E.build(pattern,params), b=r.testBounds;
+    const corners=[{x:b.x,y:b.y+b.height},{x:b.x+b.width,y:b.y+b.height},
+      {x:b.x+b.width,y:b.y},{x:b.x,y:b.y}];
+    assert.deepEqual(r.paths[0],[...corners,corners[0]]);
+    assert.deepEqual(r.frame,corners);
+    const code=E.gcodeWrite(r.paths,params,'Test','test');
+    const lines=code.split('\n'), firstLower=lines.findIndex(l=>l.includes('; langsam absetzen'));
+    const move=(pt,feed)=>`G1 X${pt.x.toFixed(3)} Y${(pt.y+params.yOffset).toFixed(3)} F${feed}`;
+    assert.ok(firstLower>0);
+    assert.equal(lines.slice(0,firstLower).filter(l=>l.startsWith('G1 X')).at(-1),move(corners[0],params.fTravel));
+    assert.deepEqual(lines.slice(firstLower+1,firstLower+5),[...corners.slice(1),corners[0]].map(pt=>move(pt,params.fDraw)));
+    assert.match(lines[firstLower+5],/^G1 Z/,'frame is closed before the next pen path');
+  }
+});

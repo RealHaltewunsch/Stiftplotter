@@ -892,12 +892,13 @@ var Engine = (function () {
       (b.splitX ? "LINKS EINFACH / RECHTS KREUZ" : "OBEN EINFACH / UNTEN KREUZ");
     testText(legend, b.x + b.width / 2, b.y + 3.3, 2.7, labels);
     var start = mountingTipPosition(p);
-    // Beschriftungen lokal optimieren; Schraffur bleibt in der serpentinischen Feldreihenfolge.
-    var paths = order(labels,start).concat(fills);
-    var res = {paths:paths,frame:[{x:b.x,y:b.y+b.height},{x:b.x+b.width,y:b.y+b.height},
-      {x:b.x+b.width,y:b.y},{x:b.x,y:b.y}], drawLen:0,travelLen:0,seconds:0,liftCount:0,
+    var frame = [{x:b.x,y:b.y+b.height},{x:b.x+b.width,y:b.y+b.height},
+      {x:b.x+b.width,y:b.y},{x:b.x,y:b.y}];
+    // Zuerst den vollständigen Außenrahmen zeichnen, noch vor Beschriftung und Schraffur.
+    var paths = [frame.concat([frame[0]])].concat(order(labels,frame[0]),fills);
+    var res = {paths:paths,frame:frame, drawLen:0,travelLen:0,seconds:0,liftCount:0,
       outsidePaper:false,outsideBed:false,outsideYLimit:outsideYLimits(paths,p),
-      hatchLines:fills.length,outlinePaths:labels.length,testCells:cells,testBounds:b};
+      hatchLines:fills.length,outlinePaths:labels.length+1,testCells:cells,testBounds:b};
     estimate(res,p,start);
     return res;
   }
@@ -1932,7 +1933,7 @@ var SvgLoader = (function () {
 (function () {
 "use strict";
 
-var VERSION = "3.2.1";
+var VERSION = "3.2.2";
 var TEXTS = JSON.parse(document.getElementById("texts").textContent);
 var TIPS = TEXTS.tips, GUIDE = TEXTS.guide;
 var ENGINE_SRC = document.getElementById("engine-src").textContent;
@@ -2637,7 +2638,7 @@ function updateInfo() {
         " mm\nWinkel: 0° bis 45° in 5°-Schritten. " +
         (variant===0 ? (tb.splitX ? "Je Paar: links einfach, rechts Kreuz." : "Je Paar: oben einfach, unten Kreuz.") + " 200 Felder." :
           (variant===1 ? "100 einfache Schraffurfelder." : "100 Kreuzschraffurfelder.")) +
-        " Alle Werte werden mitgezeichnet. Geschwindigkeit und Z-Höhen bleiben gleich.";
+        " Der Außenrahmen wird zuerst gezeichnet. Alle Werte werden mitgezeichnet. Geschwindigkeit und Z-Höhen bleiben gleich.";
     } catch (e) {
       U.testLegend.textContent = e.message;
       warn.push(e.message);
