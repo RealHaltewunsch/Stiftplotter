@@ -96,3 +96,17 @@ test('single-file pause enforces maximum montage Z and only runs with homing', (
   assert.doesNotMatch(E.gcodeWrite(paths,machine,'test','test'), /^G28|^M400 U1/m);
   assert.doesNotMatch(E.gcodeHoming(machine,'test','test'), /^M400 U1/m);
 });
+test('single-file montage pause is the new default for drawing, old preference key does not force two files', () => {
+  const keys = html.match(/var MODEKEYS = \{[^\n]+\};/)[0];
+  const defaults = html.match(/var MODE_DEFAULTS = \{[\s\S]*?\n\};/)[0];
+  const settingKey = html.match(/function settingKey\(k, selectedMode\) \{[\s\S]*?\n\}/)[0];
+  const prefs = new Function(keys + '\n' + defaults + '\n' + settingKey + '\nreturn { MODE_DEFAULTS, settingKey };')();
+  assert.equal(prefs.MODE_DEFAULTS.draw.home,true);
+  assert.equal(prefs.MODE_DEFAULTS.draw.pause,false);
+  assert.equal(prefs.settingKey('pause','draw'),'draw.splitFiles');
+  assert.equal(prefs.MODE_DEFAULTS.cut.pause,true);
+  assert.equal(prefs.settingKey('pause','cut'),'cut.pause');
+  const g=E.gcodeWrite([[pt(0,0),pt(1,1)]],{...machine, ...prefs.MODE_DEFAULTS.draw},'test','test');
+  assert.match(g,/^M400 U1 ; Montagepause/m);
+  assert.doesNotMatch(g,/EXPERIMENTELL/);
+});
