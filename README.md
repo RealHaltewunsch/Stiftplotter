@@ -41,6 +41,14 @@ Teil 2 starten und **neben dem Drucker bleiben**, Finger am Stopp-Knopf. Beim er
 
 ---
 
+## Schraffur-Testmuster (nur Zeichnen)
+
+Anstelle einer SVG-Datei kann über **Testmuster laden** ein beschriftetes Raster mit 25 Quadraten erzeugt werden. Der Generator variiert fünf Linienabstände zwischen dem eingestellten Minimum und Maximum (standardmäßig 0,30 / 0,60 / 0,90 / 1,20 / 1,50 mm) sowie fünf Schraffurvarianten (0°, 45°, 90°, 0° + 90° und 45° + 135°). Das Plus bedeutet Kreuzschraffur. Die Beschriftungen sind echte einlinige Stiftpfade; sie werden auf das Papier gezeichnet und erscheinen in der Vorschau.
+
+Das Muster wird automatisch in der erreichbaren Papierfläche innerhalb des Rands zentriert. Die Linienabstände bleiben in realen Millimetern; die Feldgröße passt sich dem verfügbaren Platz an. Mindestens 72 × 75 mm erreichbare Fläche innerhalb des Rands sind nötig. Z-Höhen und Geschwindigkeiten sind für alle Felder gleich. G-Code wie gewohnt mit der gewählten Homing-Option speichern. Danach anhand des gezeichneten Musters die bevorzugte Kombination für ein SVG-Design einstellen.
+
+---
+
 ## Experimentell: Eine Datei mit Montagepause
 
 In den Maschineneinstellungen „G28 (Homing) am Anfang“ aktiviert lassen und „Zwei Dateien“ deaktivieren. Die Datei enthält Homing **ohne Halter**, eine Montagehöhe von Z oben + 50 mm (maximal Z256), eine erreichbare XY-Position und den Bambu-Pausenbefehl `M400 U1`. Nach manueller Fortsetzung fährt der erzeugte G-Code zunächst wieder die Montagehöhe und die erreichbare XY-Position an, bevor er zur Fahrhöhe zurückkehrt und plottet.
