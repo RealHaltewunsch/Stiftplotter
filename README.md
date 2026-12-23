@@ -41,6 +41,14 @@ Teil 2 starten und **neben dem Drucker bleiben**, Finger am Stopp-Knopf. Beim er
 
 ---
 
+## Experimentell: Eine Datei mit Montagepause
+
+In den Maschineneinstellungen „G28 (Homing) am Anfang“ aktiviert lassen und „Zwei Dateien“ deaktivieren. Die Datei enthält Homing **ohne Halter**, eine Montagehöhe von Z oben + 50 mm (maximal Z256), eine erreichbare XY-Position und den Bambu-Pausenbefehl `M400 U1`. Nach manueller Fortsetzung fährt der erzeugte G-Code zunächst wieder die Montagehöhe und die erreichbare XY-Position an, bevor er zur Fahrhöhe zurückkehrt und plottet.
+
+**Noch nicht am X2D getestet.** Die Firmware kann beim Pausieren und Fortsetzen eigene Fahrbewegungen ausführen (z. B. zum Auswurfschacht), die der Generator nicht begrenzen kann. Den vollständigen Ablauf unbedingt zuerst ohne Halter prüfen. Nur bei vollständigem Stillstand montieren und vor dem Fortsetzen Hände aus dem Druckraum nehmen. Bei einer unsicheren Rückfahrt bleibt die Zwei-Datei-Variante verfügbar.
+
+---
+
 ## Modus „Schneiden“ (Schleppmesser)
 
 Im Schneidmodus werden nur die **Konturen** des SVG geschnitten (Löcher inklusive, keine Füllung). Innenkonturen werden zuerst geschnitten, der Außenrand zuletzt. Das Programm gleicht den Versatz der Klinge aus (Bögen an Ecken, Überschnitt bei geschlossenen Formen). Typischer Einsatz: Aufkleber aus Vinylfolie mit Trägerpapier („Kiss-Cut“: Folie ganz, Trägerpapier nicht durchschneiden).

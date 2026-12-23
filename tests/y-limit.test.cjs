@@ -47,8 +47,29 @@ test('build detects forbidden region after placement and after knife compensatio
   assert.equal(cut.outsideYLimit,true);
   assert.throws(()=>E.gcodeWrite(cut.paths,{...machine,cut:true},'test','test'), /Y-Untergrenze/);
 });
-test('single-file homing is refused when the attachment limits Y', () => {
+
+test('single-file job homes, lowers at least 50 mm, pauses and resumes before plotting', () => {
   const paths = [[pt(20,40),pt(20,50)]];
-  assert.throws(()=>E.gcodeWrite(paths,{...machine,pause:false},'test','test'), /Homing/);
-  assert.doesNotMatch(E.gcodeWrite(paths,{...machine,home:false},'test','test'), /^G28/m);
+  const g = E.gcodeWrite(paths,{...machine,pause:false},'test','test');
+  const lines = g.split('\n');
+  const home = lines.findIndex(l=>l.startsWith('G28 '));
+  const lower = lines.findIndex(l=>l.startsWith('G1 Z65.000 '));
+  const pause = lines.findIndex(l=>l.startsWith('M400 U1 '));
+  const resumePos = lines.findIndex((l,i)=>i>pause && l.startsWith('G1 X128.000 Y148.000 '));
+  const lift = lines.findIndex((l,i)=>i>pause && l.startsWith('G1 Z15.000 '));
+  const firstPoint = lines.findIndex(l=>l.startsWith('G1 X20.000 Y40.000 '));
+  assert.ok(home >= 0 && home < lower && lower < pause && pause < resumePos && resumePos < lift && lift < firstPoint);
+  assert.equal(lines.filter(l=>l.startsWith('G28 ')).length,1);
+  assert.equal(lines.filter(l=>l.startsWith('M400 U1 ')).length,1);
+  assert.ok(ys(g).every(y=>y>=40 && y<=256));
+  assert.doesNotMatch(g,/^G92/m);
+});
+test('single-file pause enforces maximum montage Z and only runs with homing', () => {
+  const paths = [[pt(20,40),pt(20,50)]];
+  assert.throws(()=>E.gcodeWrite(paths,{...machine,pause:false,zUp:206.1},'test','test'), /Montagehöhe/);
+  const g = E.gcodeWrite(paths,{...machine,pause:false,zUp:206},'test','test');
+  assert.match(g,/^G1 Z256.000 /m);
+  assert.doesNotMatch(E.gcodeWrite(paths,{...machine,home:false,pause:false},'test','test'), /^G28|^M400 U1/m);
+  assert.doesNotMatch(E.gcodeWrite(paths,machine,'test','test'), /^G28|^M400 U1/m);
+  assert.doesNotMatch(E.gcodeHoming(machine,'test','test'), /^M400 U1/m);
 });
