@@ -103,7 +103,7 @@ test('closed outer frame is the first plotted path in every comparison mode, inc
     assert.deepEqual(r.paths[0],[...corners,corners[0]]);
     assert.deepEqual(r.frame,corners);
     const code=E.gcodeWrite(r.paths,params,'Test','test');
-    const lines=code.split('\n'), firstLower=lines.findIndex(l=>l.includes('; langsam absetzen'));
+    const lines=code.split('\n').filter(l=>!l.startsWith('M73 ')), firstLower=lines.findIndex(l=>l.includes('; langsam absetzen'));
     const move=(pt,feed)=>`G1 X${pt.x.toFixed(3)} Y${(pt.y+params.yOffset).toFixed(3)} F${feed}`;
     assert.ok(firstLower>0);
     assert.equal(lines.slice(0,firstLower).filter(l=>l.startsWith('G1 X')).at(-1),move(corners[0],params.fTravel));
