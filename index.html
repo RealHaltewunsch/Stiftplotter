@@ -2432,7 +2432,7 @@ var BambuExport = (function () {
 (function () {
 "use strict";
 
-var VERSION = "3.9";
+var VERSION = "3.10";
 var TEXTS = JSON.parse(document.getElementById("texts").textContent);
 var TIPS = TEXTS.tips, GUIDE = TEXTS.guide;
 var ENGINE_SRC = document.getElementById("engine-src").textContent;
@@ -2747,6 +2747,7 @@ function buildUi() {
   U.btnSave = btn("G-Code speichern …", saveGcode, "primary wide");
   U.btnSave.style.padding = "9px 10px";
   g6.appendChild(U.btnSave);
+  g6.appendChild(btn("Aktuelle Einstellungen herunterladen", downloadSettings, "wide"));
 
   // Simulationsleiste
   var sb = $("simbar");
@@ -3289,6 +3290,25 @@ function download(name, text, mime) {
   a.click();
   a.remove();
   setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+}
+function settingsSnapshot() {
+  // Read live controls instead of localStorage (which is saved with a delay
+  // and deliberately omits the per-design placement settings).
+  var settings={}, selections={};
+  Object.keys(fields).sort().forEach(function(k){
+    var f=fields[k];settings[k]=f.get();
+    if(f.kind==="sel"&&f.el.options[f.get()])selections[k]=f.el.options[f.get()].textContent;
+  });
+  settings.width=U.width.get();settings.rot=U.rot.get();
+  settings.offU=U.offU.get();settings.offV=U.offV.get();settings.mirror=U.mirror.get();
+  return {format:"stiftplotter-settings",schemaVersion:1,appVersion:VERSION,mode:mode,
+    design:design?{name:designName,type:design.testPattern?"test-pattern":design.raster?"raster":"svg",width:design.w||null,height:design.h||null}:null,
+    settings:settings,selections:selections,params:readParams(),machine:readMachine()};
+}
+function downloadSettings() {
+  var name="Stiftplotter_Einstellungen"+(design?"_"+designName:"")+".json";
+  download(name,JSON.stringify(settingsSnapshot(),null,2)+"\n","application/json;charset=utf-8");
+  setStatus("Aktuelle Einstellungen als JSON gespeichert.");
 }
 function checkZ(m) {
   if (m.zUp <= m.zDown) {

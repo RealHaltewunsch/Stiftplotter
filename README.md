@@ -39,6 +39,10 @@ Am Drucker fortsetzen (bei zwei Dateien stattdessen Teil 2 starten) und **neben 
 
 ---
 
+## Einstellungen herunterladen
+
+Unter **Erzeugen und Speichern** lädt **Aktuelle Einstellungen herunterladen** eine lesbare JSON-Datei mit den gegenwärtig eingestellten Werten herunter. Sie enthält den aktiven Modus, Designgröße und -ausrichtung, die Raster-, Zeichen-, Papier- und Maschinenparameter sowie die gewählte Exportart. Sie funktioniert auch ohne geladenes Motiv und enthält weder Bilddaten noch G-Code. Die Datei ist zum Dokumentieren und Weitergeben der verwendeten Einstellungen gedacht.
+
 ## Rasterbild-Import (PNG, WebP, JPEG) (Zeichnen und Positionierplotten)
 
 **SVG / Bild laden** unterstützt PNG-, WebP- und JPEG-Dateien direkt, ohne Vektorisierung. Das Bild wird lokal im Browser in Graustufen gelesen; volle Transparenz und Helligkeitswerte ab der Hintergrundschwelle bleiben unbemalt. Teiltransparenz wird gegen Weiß verrechnet. Die Zeichnung verwendet weiterhin die bestehenden Papierkoordinaten, die Y-Fahrgrenzen, die Montagepause und beide Zeichen-Exportformate.
