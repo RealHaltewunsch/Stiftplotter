@@ -105,10 +105,10 @@ footer#status { padding: 4px 12px; background: #ececE8; border-top: 1px solid va
   </section>
   <aside class="col" id="colR"></aside>
 </main>
-<footer id="status">Bereit. Zuerst eine SVG-Datei laden.</footer>
+<footer id="status">Bereit. Zuerst eine SVG-Datei oder ein Testmuster laden.</footer>
 <input type="file" id="fileIn" accept=".svg,image/svg+xml" hidden>
 
-<script type="application/json" id="texts">{"tips": {"svg": "Das Design wird immer als SVG-Datei geladen (Vektorgrafik).\n\nVerwendet werden Pfade, Rechtecke, Kreise, Ellipsen, Linien, Polygone und Polylinien.\n• Formen mit schwarzer oder grauer Füllung werden umrandet und (wenn gewünscht) schraffiert.\n• Formen mit sichtbarem Strich (stroke) werden als Linie gezeichnet. Die Strichbreite spielt keine Rolle, gezeichnet wird die Mittellinie.\n• Weiß gefüllte Formen gelten als Aussparung (z. B. weiße Details auf schwarzer Fläche) und werden nicht gezeichnet.\n• Text vorher in Pfade umwandeln (Inkscape: Pfad > Objekt in Pfad). Dann wird er aber als Umriss gezeichnet (zwei Linien je Strich).\n\nTEXT ALS EINFACHE LINIE: In Inkscape mit der Erweiterung \"Hershey Text\" erzeugen (Schritt-für-Schritt-Anleitung unter \"Anleitung …\" und in der LIESMICH.txt), als SVG speichern und hier laden.\n\nTipp: Du kannst die SVG-Datei auch einfach in das Fenster ziehen.", "thick": "Macht das Design dicker oder dünner. 0 = unverändert.\n\nGefüllte Formen (z. B. Buchstaben, die als Pfad vorliegen, oder Flächen): Die Kontur wird um diesen Betrag nach außen (positiver Wert, Form wird dicker) oder nach innen (negativer Wert, Form wird dünner) verschoben. Weiße Aussparungen verhalten sich umgekehrt. Bei Schraffur wächst oder schrumpft auch die schraffierte Fläche.\n\nReine Linien ohne Füllung (Strichlinien): Bei positivem Wert zeichnet der Stift zusätzliche Linien im Abstand von 0,35 mm links und rechts neben der Linie. Der Strich wird so insgesamt etwa doppelt so breit wie der Wert. Negative Werte haben hier keine Wirkung (dünner als der Stift geht nicht).\n\nTipp: Kleine Werte wählen (z. B. 0,1 bis 0,3 mm). Bei dünnen Formen und negativen Werten kann die Form zusammenfallen oder sich überschneiden; das Ergebnis immer in der Vorschau prüfen.\n\nDie Änderung gilt in Millimetern auf dem Papier, unabhängig von der Breite.", "bed": "Größe des Druckbetts in mm (X und Y). Die Vorschau und die Begrenzung der G-Code-Koordinaten richten sich danach.\n\nBitte mit den echten Maßen deines Druckers prüfen. Voreinstellung: 256 × 256 mm. Die Maschinen-Y-Untergrenze und der Spitzenversatz bestimmen zusammen den erreichbaren Bereich AUF DEM PAPIER. Der Ursprung und die Bettmaße bleiben unverändert.", "paper": "Breite und Höhe deines Papiers in mm. Die Auswahl darüber setzt Standardformate.\n\nDas Papier muss komplett auf das Druckbett passen. Ein A4-Blatt (210 × 297 mm) ist für ein 256-mm-Bett zu groß.", "corner": "Physische Papier-/Bett-Koordinate (nicht Düsenkoordinate) der linken unteren Papierecke in mm (X, Y). Ursprung (0/0) ist die linke vordere Ecke des Druckbetts.\n\nDas Papier muss vollständig auf dem Bett liegen. Die Position der Papierecke vorher an einem Probestrich prüfen.", "margin": "Freier Rand ringsum zwischen Papierkante und Zeichnung in mm (graue gestrichelte Linie in der Vorschau). Verhindert, dass der Stift über die Papierkante hinaus fährt.", "width": "Breite des Designs auf dem Papier in mm. Die Höhe ergibt sich aus dem Seitenverhältnis der SVG.\n\n\"Einpassen\" wählt die größtmögliche Breite innerhalb des Papiers (abzüglich Rand), \"Zentrieren\" setzt beide Versätze auf 0.", "rot": "Dreht das Design um seine Mitte in Grad. Positive Werte drehen im Uhrzeigersinn (Blick von oben aufs Papier).\n\nMit den Knöpfen in 90°-Schritten, z. B. für ein Querformat-Design auf Hochformat-Papier.", "off": "Verschiebt das Design gegenüber der Papiermitte in mm. Waagerecht positiv = nach rechts, senkrecht positiv = nach oben.\n\nDas Design kann auch direkt in der Vorschau mit der Maus verschoben werden.", "mirror": "Spiegelt das Design waagerecht (links und rechts vertauscht). Nützlich z. B. für Durchzeichnen auf der Papierrückseite.", "clip": "Schneidet alle Linien, die über den Papierrand (inklusive Rand-Einstellung) hinausragen, ab, so dass der Stift nie neben das Papier fährt.\n\nIst die Option aus, warnt das Programm vor dem Speichern, falls etwas außerhalb des Papiers liegt.", "outline": "Zeichnet die Umrisse der gefüllten (schwarzen/grauen) Formen mit dem Stift nach.\n\nAusschalten, wenn nur die Schraffur gewünscht ist.", "stroke": "Zeichnet die Strichlinien (stroke) des SVG als Linien. Die Strichbreite wird nicht berücksichtigt, es wird die Mittellinie gezeichnet.", "hatch": "Füllt schwarze und graue Flächen mit parallelen Linien (Schraffur). Je dunkler die Fläche, desto dichter (nur mit \"Grautöne\" an).\n\nWeiß gefüllte Formen sparen die Schraffur aus. Ohne diese Option werden nur Umrisse und Linien gezeichnet.", "spacing": "Abstand zwischen zwei Schraffurlinien (bzw. zwei Konturlinien bei Konturfüllung) in mm. Kleiner = dichter und dunkler, aber deutlich längere Zeichendauer.\n\nBei Konturfüllung etwa die Stiftbreite wählen (0,3 bis 0,4 mm), damit die Fläche vollflächig gefüllt ist.\n\nSinnvoll ist etwa das 2- bis 3-fache der Strichbreite (Fineliner 0,3 bis 0,5 mm: 0,8 bis 1,5 mm; Bleistift: 0,6 bis 1,2 mm).", "angle": "Richtung der Schraffur in Grad relativ zum Papier (0° = waagerecht, 90° = senkrecht). Unabhängig von der Drehung des Designs.", "cross": "Zeichnet die dunkelsten Flächen zusätzlich in einer zweiten Richtung (+90°). So entsteht eine Kreuzschraffur und die Fläche wird dunkler.", "inset": "Lässt die Schraffurlinien um diesen Wert (mm) vor dem Rand der Fläche enden. So ragt der Strich der Schraffur nicht über die Umrisslinie hinaus. Etwa die halbe Strichbreite ist ein guter Wert. 0 = bis zum Rand.", "grey": "Bildet Grautöne der Füllung durch den Linienabstand ab: Dunkle Flächen werden voll schraffiert, hellere Grautöne mit jeder 2., 3. oder 4. Linie.\n\nOhne diese Option werden alle nicht weißen Füllungen gleich dicht schraffiert. Sehr helle Grautöne werden nur schwach schraffiert.", "simp": "Glättet und vereinfacht die Konturlinien. Ein höherer Wert (z. B. 0,2 mm) ergibt weniger Punkte und eine ruhigere, schnellere Zeichnung, verliert aber feine Details. Für höchste Qualität 0,03 bis 0,1 mm. 0 = aus.", "minlen": "Linien, die kürzer als dieser Wert sind, werden weggelassen. So verschwinden Punkte und Rauschen, die den Stift nur unnötig auf- und abfahren lassen.", "profile": "Setzt Zeichen-Geschwindigkeit, Beschleunigung und Absetz-Tempo auf qualitätsorientierte Startwerte.\n\nFineliner: 20 mm/s, 800 mm/s².\nBleistift: noch langsamer (15 mm/s, 500 mm/s²), damit die Mine nicht bricht oder ruckt.\n\nSobald du einen der drei Werte änderst, springt die Auswahl auf \"Eigene Werte\".", "zup": "Z-Höhe, bei der der Stift sicher über dem Papier schwebt (Fahrhöhe). Empfehlung: Berührungshöhe + 3 bis 5 mm.\n\nGrößer = sicherer, aber jede Linie dauert etwas länger.", "zdown": "WICHTIGSTER WERT!\n\nZ-Höhe, bei der der Stift schreibt. Beim Bambu-Drucker ist Z = 0 die Position, bei der die Düse das Bett berührt. Ragt der Stift z. B. 3 mm heraus, ist die Berührungshöhe etwa 3,1 mm.\n\nSo findest du sie: Drucker referenzieren (Home), Papier auflegen, Kopf über die Papiermitte fahren, Z in 1-mm- und zuletzt 0,1-mm-Schritten absenken, bis die Stiftspitze das Papier gerade berührt. Diesen Wert trägst du ein (bei federndem Halter 0,3 bis 0,5 mm weniger für leichten Druck).\n\nImmer von oben herantasten und vorher mit einem Probestrich prüfen. Zu tief drückt den Stift gegen das Bett!", "fdraw": "Geschwindigkeit beim Zeichnen in mm/min (1200 = 20 mm/s). Langsamer = sauberere Linien, weniger Vibration.\n\nFür höchste Qualität: Fineliner 900 bis 1500, Bleistift 600 bis 1000. Bei Wellen in Kreisen oder an Ecken weiter senken.", "accel": "Beschleunigung in mm/s² (wird als M204 S… an den Drucker gesendet). Bambu-Drucker beschleunigen standardmäßig sehr stark, das lässt Linien an Ecken und Kurven nachschwingen.\n\nNiedrig (500 bis 1000) = ruhige, saubere Linien. 0 = nicht senden.\n\nDer Drucker kann den Wert je nach Geschwindigkeitsprofil (Silent/Standard/Sport) begrenzen oder ersetzen.", "ftravel": "Geschwindigkeit der Leerfahrten mit angehobenem Stift in mm/min (6000 = 100 mm/s). Hier kann schneller gefahren werden. Bei starkem Rütteln des Papiers oder Druckkopfs auf 4000 senken.", "fz": "Geschwindigkeit der Auf- und Abwärtsbewegung des Stifts in mm/min. Gilt fürs Anheben und für den schnellen Teil des Absenkens. Der letzte Millimeter vor dem Papier läuft mit \"Absetzen langsam\".", "fland": "Geschwindigkeit der letzten 1 mm Absenkbewegung vor dem Papier in mm/min. Ein langsames Aufsetzen verhindert Tintenklekse (Fineliner), abgebrochene Minen (Bleistift) und Aufschlagspuren am Strichanfang.", "home": "Fügt G28 (Referenzfahrt) ein. Der Halter darf beim Homing NICHT montiert sein. Standard beim Zeichnen: eine Datei mit Montagepause (M400 U1), dann manuell fortsetzen. „Zwei Dateien“ trennt Homing und Plotten. Ohne Homing nur aus einer bereits referenzierten, sicheren Position starten.", "style": "Nur Außenlinie: Es werden nur die Umrisse der Formen und die Strichlinien des SVG gezeichnet.\n\nSchraffiert: Zusätzlich werden schwarze und graue Flächen mit parallelen Linien gefüllt (Außenlinie bleibt erhalten). Weiß gefüllte Formen sparen die Schraffur aus. Graue Füllungen werden heller (lockerer) schraffiert.\n\nKonturfüllung (folgt dem Rand): Die Fläche wird nicht schraffiert, sondern mit Linien gefüllt, die der Kontur folgen. Die Außenlinie wird Schritt für Schritt nach innen versetzt (wie die Ringe eines Baumstamms), bis die Fläche voll ist. Das ist bei Buchstaben und schmalen Flächen deutlich schneller als Schraffur, weil der Stift selten abgesetzt wird, und sieht sauberer aus. Der Linienabstand sollte etwa der Stiftbreite entsprechen (0,3 bis 0,4 mm für vollflächiges Ausmalen). Winkel und Kreuzschraffur gelten hier nicht. Weiße Lücken, die zwischen den Ringen übrig bleiben (in schmalen Strichen, an Strichenden und Verbindungen), schließt das Programm automatisch mit Mittellinien und kurzen Linien. Dabei fährt der Stift nur dort über bereits gemalte Stellen, wo es nötig ist. Voraussetzung: Der Linienabstand ist etwa so groß wie die Stiftbreite.", "pause": "STANDARD BEIM ZEICHNEN (Haken aus): Eine Datei. Nach Homing OHNE Stifthalter fährt das Bett auf Z oben + 50 mm (maximal Z256), der Kopf fährt in den erreichbaren Bereich und pausiert per M400 U1. Am X2D kann der Stifthalter am Auswurfschacht montiert werden. Erst im Stillstand montieren und vor dem Fortsetzen Hände aus dem Druckraum nehmen.\n\nOPTIONAL (Haken an): Zwei Dateien. Teil 1 referenziert ohne Stifthalter und fährt das Bett auf Wechselhöhe. Teil 2 erst nach Montage starten, ohne erneutes Homing. Zwischen den Aufträgen nicht ausschalten oder Motoren lösen. Die Firmware kann bei einer Pause eigene Fahrbewegungen ausführen; die Y-Grenze schützt die vom Generator erzeugten Fahrbefehle.", "sim": "Spielt das Zeichnen als Animation ab, in der Reihenfolge und mit den Geschwindigkeiten aus den Einstellungen. Ein roter Ring zeigt den Kopf: gefüllt = Stift unten, leer = Leerfahrt. Gezeichnet wird in der Farbe der Linie.\n\nSimulation starten / Pause / Weiter: Abspielen anhalten und fortsetzen. Mit dem Schieberegler springst du an eine beliebige Stelle. Tempo: Die Simulation läuft schneller als in echt (z. B. 60× = eine Minute Zeichnen in einer Sekunde). Ende: zurück zur normalen Ansicht mit dem fertigen Bild.\n\nSo erkennst du Umwege, unnötige Leerfahrten und die Reihenfolge der Linien, bevor du den Drucker startest. Ändert sich eine Einstellung, wird neu berechnet und die Simulation beginnt wieder von vorn. Die Zeit ist eine Schätzung wie die Dauer im Infofeld; der echte Drucker kann etwas langsamer sein.", "knife": "Klingenversatz: Abstand zwischen der Drehachse des Klingenhalters und der Klingenspitze. Die Spitze läuft der Achse (dem Druckkopf) hinterher. Typisch sind 0,25 bis 0,6 mm, bei Klingen mit größerem Winkel (z. B. 60°) meist mehr. Den genauen Wert findest du beim Händler oder Hersteller der Klinge, oder du misst ihn.\n\nZu klein: Ecken werden abgerundet. Zu groß: Ecken schießen über. Mit einem Probeschnitt (kleines Quadrat) überprüfen und in kleinen Schritten anpassen.", "cornerang": "Eckenwinkel: Ab diesem Richtungswechsel fährt der Kopf an der Ecke einen kleinen Bogen um die Ecke herum, damit sich die Klinge dreht und die Ecke sauber wird. Kleinere Winkel (Kurven) werden ohne Bogen gefahren.\n\nStandard 25°.", "overcut": "Überschnitt: Geschlossene Konturen werden an einer geraden Kante gestartet und laufen am Ende ein Stück über den Startpunkt hinaus. So wird die Kontur sicher ganz durchgeschnitten und es bleibt kein Steg stehen. Üblich sind 0,5 bis 2 mm.\n\nKonturen starten nie in einer Ecke, sondern in der Mitte ihrer längsten Kante.", "zup_cut": "Höhe der Klinge beim Verfahren (abgehoben). Die Klingenspitze muss dabei deutlich über dem Material sein, normalerweise 3 bis 5 mm über „Z Klinge unten“.\n\nAchtung: Zu niedrig, und die Klinge schleift beim Verfahren über das Material.", "zdown_cut": "Höhe des Klingenhalters beim Schneiden. Sie bestimmt die Schnitttiefe: Die Folie soll ganz durchgeschnitten werden, das Trägerpapier darunter nicht (Anschneiden, „Kiss-Cut“).\n\nVon oben in Schritten von 0,05 mm herantasten und mit einem kleinen Probeschnitt prüfen. Zu tief: Die Klinge schneidet das Trägerpapier durch, dringt in die Unterlage ein oder beschädigt die Bauplatte.\n\nDer starre Klingenhalter gleicht keine Höhenunterschiede aus. Das Material muss plan aufliegen.", "profile_cut": "Startwerte für Geschwindigkeit, Beschleunigung und langsames Absetzen der Klinge.\n\nVinylfolie: 25 mm/s, 500 mm/s². Papier / dünne Folie: 20 mm/s, 400 mm/s². Das Absetzen erfolgt besonders langsam, damit die Klinge nicht ins Material springt.\n\nDas sind nur Startwerte. Langsamer schneidet in der Regel sauberer. Zuerst einen kleinen Probeschnitt machen. Sobald du einen der Werte änderst, springt die Auswahl auf „Eigene Werte“.", "fdraw_cut": "Geschwindigkeit beim Schneiden in mm/min (1500 mm/min = 25 mm/s). Zu schnell: Die Klinge schwingt, Ecken und Kurven werden ungenau, das Material kann verrutschen. Im Zweifel langsamer.", "ymin": "Kleinste erreichbare absolute Maschinen-Y-Koordinate mit montiertem Halter. Beim X2D zunächst 40 mm; tatsächlichen Freiraum prüfen und bei Bedarf Sicherheitsabstand hinzufügen. Das ist die mechanische Grenze des Druckkopfs, NICHT die Y-Koordinate der Stiftspitze auf dem Papier. Für andere Halter separat einstellen.", "yoffset": "Abstand der Spitze von der Düse Richtung Druckervorderseite (Y−). Positiver Wert: Spitze sitzt vor der Düse. Bei 40 mm Versatz fährt die Düse Y100, wenn die Spitze Papier-Y60 zeichnen soll. Maschinen-Y = Papier-Y + Versatz. Negativ ist für einen Halter hinter der Düse möglich. Standard Stift 40 mm, Schneiden 0 mm (Klingenhalter separat messen). Unabhängig von der Y-Untergrenze.", "testpattern": "25 gleich große Schraffurfelder: fünf Linienabstände zwischen Minimum und Maximum, fünf Winkel-Kombinationen (0°, 45°, 90°, 0°+90°, 45°+135°). Alle Maße sind reale Millimeter. Die Beschriftung wird mit dem Stift gezeichnet. Kleinere Linienabstände machen die Fläche dichter; Plus bedeutet zwei Schraffurrichtungen. Das Muster wird automatisch innerhalb des erreichbaren Papiers ausgerichtet. Geschwindigkeit und Z-Höhen gelten für alle Felder gleich. Mit SVG laden kehrst du zum normalen Design zurück.", "pause_cut": "Beim Schneiden sind zwei Dateien voreingestellt. Teil 1 ohne Klingenhalter ausführen, Halter danach montieren, Teil 2 starten. Eine Datei mit Montagepause ist optional; die Freigängigkeit des Klingenhalters bei Pause und Rückfahrt ist noch zu prüfen."}, "guide": "ANLEITUNG - STIFTPLOTTER\n========================\n\nNeben fast jedem Wert gibt es ein kleines \"?\" mit einer Erklärung.\n\n1. HARDWARE VORBEREITEN\n- Stift am Druckkopf befestigen, am besten mit einem Halter, der den Stift in Z-Richtung federnd führt (besonders wichtig beim Bleistift).\n- Die Stiftspitze muss einige Millimeter tiefer sitzen als die Düsenspitze.\n- Papier mit Kreppband oder Magneten fixieren. Es muss flach liegen und darf nicht rutschen.\n- Düse und Bett bleiben kalt, der G-Code enthält keine Heizbefehle.\n\n2. Z-HÖHE FINDEN\n- Beim Bambu-Drucker ist Z = 0 die Position, bei der die Düse das Bett berührt. Ragt der Stift z. B. 3 mm heraus, berührt er das Papier bei etwa Z = 3,1 mm (3 mm + ca. 0,1 mm Papier).\n- Drucker referenzieren (Home), Papier auflegen, Kopf über die Papiermitte fahren.\n- Z in 1-mm-Schritten absenken, zuletzt in 0,1-mm-Schritten, bis die Stiftspitze das Papier gerade berührt. Diesen Wert notieren.\n- \"Z Stift unten\" = Berührungshöhe (bei federndem Halter 0,3 bis 0,5 mm weniger für leichten Druck).\n- \"Z Stift oben\" = Berührungshöhe + 3 bis 5 mm.\n- Immer von oben nach unten annähern, nie zu tief fahren.\n\n3. EINSTELLUNGEN PRÜFEN\n- Bett- und Papiergröße sowie die Position der linken unteren Papierecke eintragen.\n- Stiftprofil wählen (Fineliner oder Bleistift).\n- Zum Prüfen zuerst ein kleines, einfaches SVG zeichnen (z. B. ein Quadrat und einen Kreis).\n- Zeichnet der Stift nicht: \"Z Stift unten\" in 0,2-mm-Schritten verringern. Drückt oder kratzt er: erhöhen.\n- Wellen an Ecken und Kreisen bedeuten Vibration: Zeichen-Geschwindigkeit und Beschleunigung weiter senken.\n- Liegt die Zeichnung nicht an der erwarteten Stelle, die Papier-Ecke (X, Y) korrigieren.\n\n4. DESIGN LADEN UND PLATZIEREN\n- \"SVG laden …\" (oder Datei ins Fenster ziehen). Das Design wird automatisch aufs Papier eingepasst.\n- Breite, Drehung, Versatz und Spiegeln einstellen. In der Vorschau kann das Design mit der Maus verschoben werden. Die blaue gestrichelte Linie zeigt den Rahmen des Designs.\n- Zeichenart wählen: nur Außenlinie, schraffiert (Winkel, Linienabstand, Kreuzschraffur) oder Konturfüllung (Linien folgen dem Rand nach innen, Linienabstand etwa Stiftbreite; für Text meist die beste Wahl).\n- \"Dicke ändern\": macht gefüllte Formen dicker oder dünner (Kontur nach außen/innen), und Strichlinien dicker (Zusatzlinien neben der Linie).\n\nTEXT ALS EINFACHE LINIE (INKSCAPE)\nNormale Schriften werden als Umriss gezeichnet (zwei Linien je Strich). Für eine einzige Linie je Strich braucht man Linienschriften. Die bringt Inkscape ab Version 1.0 mit:\n1. In Inkscape mit dem Textwerkzeug (T) auf die Fläche klicken und den Text tippen. Schrift und Größe sind egal, die Größe stellst du hier über \"Breite\" ein.\n2. Mit dem Auswahlwerkzeug (Pfeil) auf den Text klicken, damit er ausgewählt ist.\n3. Menü Erweiterungen > Text > Hershey Text … öffnen.\n4. Im Dialog eine Linienschrift wählen (z. B. eine einfache Sans-Schrift mit \"1-stroke\" oder eine Schreibschrift). Live-Vorschau einschalten, wenn vorhanden, dann Anwenden und Schließen.\n5. Den ursprünglichen Text löschen, falls er noch da ist. Es bleibt nur die Linienschrift.\n6. Datei > Speichern unter … als SVG speichern (Inkscape-SVG oder Reines SVG).\n7. Hier \"SVG laden …\". Der Zeichenstil ist bei Linienschrift egal.\n\nSIMULATION\n- Unter der Vorschau: \"Simulation starten\" spielt das Zeichnen ab (Tempo wählbar, Schieberegler zum Springen). Ein roter Ring zeigt den Kopf. \"Ende\" zeigt wieder das fertige Bild.\n\n5. G-CODE SPEICHERN UND DRUCKEN\n- Die beiden Z-Höhen stehen direkt über dem Speichern-Knopf. Nach dem Klick auf \"G-Code speichern …\" fragt das Programm noch einmal ausdrücklich, ob \"Z Stift oben\" und \"Z Stift unten\" stimmen. Erst nach \"Ja\" geht es weiter.\n- Danach die Datei auf den Drucker bringen.\n- Standard: Eine Datei mit Homing und Montagepause. Ohne Stifthalter starten, am Auswurfschacht in der Pause montieren und manuell fortsetzen. Optional „Zwei Dateien“ für zwei getrennte Aufträge einschalten.\n- Beim ersten echten Lauf neben dem Drucker bleiben, Finger am Stopp-Knopf.\n\nACHTUNG\n- Der Stifthalter darf beim Homing (G28) noch nicht montiert sein. Erst im Stillstand während der Montagepause befestigen. Bei zwei Dateien zuerst Teil 1 ohne Halter, dann Teil 2 nach der Montage starten.\n- Bei Druckern mit zwei Düsen darf die nicht benutzte Düse nicht über Papier oder Stift schleifen.\n- Ob dein Drucker eine rohe .gcode-Datei annimmt, ist nicht sicher. Falls die Datei abgelehnt wird, ist eine .gcode.3mf aus Bambu Studio nötig.\n- Stelle am Drucker ein ruhiges Geschwindigkeitsprofil (Silent oder Standard) ein. Ein höheres Profil kann die Werte aus dem G-Code überschreiben.\n\nY-FAHRGRENZE: Vor dem Montieren des Halters die tatsächliche Y-Untergrenze prüfen. Standard 40 mm; bei Bedarf Sicherheitsabstand hinzufügen. Der Ursprung bleibt unverändert. Teil 1 fährt vor dem Anbringen des Halters in den erreichbaren Bereich. Teil 2 wird bei Fahrbahnen in der roten Sperrzone nicht exportiert.\n\nEINE DATEI MIT MONTAGEPAUSE (Standard): G28 eingeschaltet lassen, „Zwei Dateien“ ausschalten. Der Drucker referenziert ohne Halter, fährt Z oben + 50 mm an und pausiert per M400 U1. Am X2D ist die Montage am Auswurfschacht möglich. Erst im Stillstand montieren; beim Fortsetzen Hände aus dem Druckraum. Die Y-Fahrgrenze gilt für die vom Programm erzeugten Fahrbefehle, nicht für interne Firmwarebewegungen.\n\nSPITZENVERSATZ: Die Vorschau zeigt Papierkoordinaten. Bei 40 mm Versatz nach vorne und Maschinen-Y-Untergrenze 40 mm kann die Stiftspitze Papier-Y0 bis Y216 erreichen (256-mm-Bett). Maschinen-Y = Papier-Y + 40 mm. Beide Werte sind unabhängig einstellbar. Der G-Code prüft beide Maschinen-Y-Grenzen, bevor er exportiert wird.\n\nTESTMUSTER: Über „Testmuster laden“ eine beschriftete Matrix mit 25 Schraffurfeldern erzeugen. Den gewünschten minimalen und maximalen Linienabstand eingeben. Die fünf Zwischenwerte und Winkel stehen auf dem gezeichneten Muster. Geschwindigkeit und Z-Höhe bleiben bei allen Feldern konstant.\n", "guideCut": "ANLEITUNG SCHNEIDEN (SCHLEPPMESSER)\n==================================\n\nIm Schneidmodus werden nur die Konturen des SVG geschnitten (keine Füllung, keine Schraffur). Löcher, z. B. in Buchstaben wie O oder A, werden mit geschnitten. Innenkonturen kommen zuerst dran, der Außenrand zuletzt, damit das Teil möglichst lange Halt hat.\n\nNeben fast jedem Wert gibt es ein kleines \"?\" mit einer Erklärung.\n\n1. HARDWARE VORBEREITEN\n- Klinge in den Klingenhalter einsetzen. Die Klinge soll nur wenig herausragen, bei dünner Folie nur etwas mehr als die Foliendicke (Rändelkappe am Halter, Herstellerhinweise beachten).\n- Klingenhalter am Druckkopf befestigen. Er muss fest sitzen und darf nicht wackeln.\n- Material (z. B. Aufkleberfolie auf Trägerpapier) flach und rutschfest auf eine Schneidunterlage oder Opferplatte legen und mit Kreppband fixieren. Die Bauplatte muss geschützt sein.\n- Düse und Bett bleiben kalt, der G-Code enthält keine Heizbefehle.\n- Vorsicht, die Klinge ist scharf. Beim Einbauen und Einstellen nicht an die Spitze fassen.\n\n2. Z-HÖHE FINDEN\n- Beim Bambu-Drucker ist Z = 0 die Position, bei der die Düse das Bett berührt. Die Klingenspitze liegt je nach Halter einige Millimeter darunter.\n- Drucker referenzieren (Home), Material auflegen, Kopf über das Material fahren.\n- Von oben in 1-mm-Schritten, zuletzt in 0,05-mm-Schritten, absenken, bis die Klinge das Material gerade berührt. Nie zu tief fahren.\n- \"Z Klinge unten\" = Höhe, bei der die Folie ganz durchgeschnitten wird, das Trägerpapier aber nicht (Anschneiden). Das findest du nur durch Probeschnitte.\n- \"Z Klinge oben\" = Berührungshöhe + 3 bis 5 mm.\n\n3. PROBESCHNITT\n- Zuerst ein kleines Quadrat (z. B. 20 x 20 mm) und einen kleinen Kreis schneiden, am besten auf einem Reststück.\n- Folie nicht durch: Z in 0,05-mm-Schritten verringern. Trägerpapier durchgeschnitten oder tief eingeschnitten: Z erhöhen.\n- Ecken abgerundet oder überstehend: Klingenversatz anpassen (Abstand von der Drehachse zur Klingenspitze, typisch 0,25 bis 0,6 mm).\n- Kontur nicht ganz geschlossen: Überschnitt erhöhen.\n- Material verrutscht oder Klinge schwingt: Geschwindigkeit und Beschleunigung senken.\n\n4. DESIGN LADEN UND PLATZIEREN\n- \"SVG laden …\" (oder Datei ins Fenster ziehen). Das Design wird automatisch aufs Material eingepasst.\n- Text und Formen vorher in Inkscape in Pfade umwandeln (Pfad > Objekt in Pfad). Linienschriften (Hershey) sind zum Schneiden ungeeignet, weil sie nur Linien ohne Umriss sind.\n- Nur Formen mit Kontur bzw. dunkler Füllung werden geschnitten. Helle oder weiße Formen (z. B. ein weißer Stern auf einer schwarzen Scheibe) gelten als Aussparung und werden NICHT geschnitten. Soll dort ein Loch entstehen, in Inkscape ein echtes Loch erzeugen (Pfad > Differenz).\n- Breite, Drehung, Versatz und Spiegeln einstellen. In der Vorschau kann das Design mit der Maus verschoben werden. Die Simulation zeigt den Weg des Kopfes. Die kleinen Bögen an Ecken und der Überschnitt sind gewollt.\n- Papiergröße und -position stehen für das Materialstück (Aufkleberbogen). Der Rand begrenzt den Schneidbereich.\n\n5. G-CODE SPEICHERN UND SCHNEIDEN\n- Die beiden Z-Höhen stehen direkt über dem Speichern-Knopf. Nach dem Klick auf \"Schnitt-G-Code speichern …\" fragt das Programm erst nach den Z-Höhen und dann nach einer Sicherheitsprüfung. Erst nach \"Ja\" geht es weiter.\n- Teil 1 (nur Homing) startet OHNE Klingenhalter. Danach den Klingenhalter anbringen und Teil 2 (Schneiden) starten.\n- Beim ersten Lauf neben dem Drucker bleiben, Hand am Stopp-Knopf.\n\nACHTUNG\n- Alles auf eigene Gefahr. Schneiden mit einem 3D-Drucker ist eine zweckfremde Nutzung und kann Drucker, Bauplatte, Klinge und Material beschädigen.\n- Ein falscher Z-Wert kann die Klinge ins Bett treiben. Immer von oben herantasten.\n- Der Klingenhalter ist starr und gleicht keine Höhenunterschiede aus. Nur plan aufliegendes, dünnes Material schneiden (Folie, Papier). Dickes oder hartes Material nicht schneiden.\n- Seitliche Kräfte belasten den Druckkopf. Niedrige Geschwindigkeit und Beschleunigung wählen.\n- Hände vom Arbeitsbereich fernhalten, solange der Drucker läuft.\n- Ob dein Drucker eine rohe .gcode-Datei annimmt, ist nicht sicher. Falls die Datei abgelehnt wird, ist eine .gcode.3mf aus Bambu Studio nötig.\n\nY-FAHRGRENZE: Vor dem Montieren des Halters die tatsächliche Y-Untergrenze prüfen. Standard 40 mm; bei Bedarf Sicherheitsabstand hinzufügen. Der Ursprung bleibt unverändert. Teil 1 fährt vor dem Anbringen des Halters in den erreichbaren Bereich. Teil 2 wird bei Fahrbahnen in der roten Sperrzone nicht exportiert.\n\nEINE DATEI MIT MONTAGEPAUSE (optional im Schneidemodus): G28 eingeschaltet lassen, „Zwei Dateien“ ausschalten. Der Drucker referenziert ohne Halter, fährt Z oben + 50 mm an und pausiert per M400 U1. Firmwaregesteuertes Parken und Fortsetzen zuerst vollständig ohne Halter testen. Die Y-Fahrgrenze gilt für die vom Programm erzeugten Fahrbefehle, nicht für interne Firmwarebewegungen.\n\nSPITZENVERSATZ: Die Vorschau zeigt Papierkoordinaten. Bei 40 mm Versatz nach vorne und Maschinen-Y-Untergrenze 40 mm kann die Stiftspitze Papier-Y0 bis Y216 erreichen (256-mm-Bett). Maschinen-Y = Papier-Y + 40 mm. Beide Werte sind unabhängig einstellbar. Der G-Code prüft beide Maschinen-Y-Grenzen, bevor er exportiert wird.\n"}</script>
+<script type="application/json" id="texts">{"tips": {"svg": "Das Design wird immer als SVG-Datei geladen (Vektorgrafik).\n\nVerwendet werden Pfade, Rechtecke, Kreise, Ellipsen, Linien, Polygone und Polylinien.\n• Formen mit schwarzer oder grauer Füllung werden umrandet und (wenn gewünscht) schraffiert.\n• Formen mit sichtbarem Strich (stroke) werden als Linie gezeichnet. Die Strichbreite spielt keine Rolle, gezeichnet wird die Mittellinie.\n• Weiß gefüllte Formen gelten als Aussparung (z. B. weiße Details auf schwarzer Fläche) und werden nicht gezeichnet.\n• Text vorher in Pfade umwandeln (Inkscape: Pfad > Objekt in Pfad). Dann wird er aber als Umriss gezeichnet (zwei Linien je Strich).\n\nTEXT ALS EINFACHE LINIE: In Inkscape mit der Erweiterung \"Hershey Text\" erzeugen (Schritt-für-Schritt-Anleitung unter \"Anleitung …\" und in der LIESMICH.txt), als SVG speichern und hier laden.\n\nTipp: Du kannst die SVG-Datei auch einfach in das Fenster ziehen.", "thick": "Macht das Design dicker oder dünner. 0 = unverändert.\n\nGefüllte Formen (z. B. Buchstaben, die als Pfad vorliegen, oder Flächen): Die Kontur wird um diesen Betrag nach außen (positiver Wert, Form wird dicker) oder nach innen (negativer Wert, Form wird dünner) verschoben. Weiße Aussparungen verhalten sich umgekehrt. Bei Schraffur wächst oder schrumpft auch die schraffierte Fläche.\n\nReine Linien ohne Füllung (Strichlinien): Bei positivem Wert zeichnet der Stift zusätzliche Linien im Abstand von 0,35 mm links und rechts neben der Linie. Der Strich wird so insgesamt etwa doppelt so breit wie der Wert. Negative Werte haben hier keine Wirkung (dünner als der Stift geht nicht).\n\nTipp: Kleine Werte wählen (z. B. 0,1 bis 0,3 mm). Bei dünnen Formen und negativen Werten kann die Form zusammenfallen oder sich überschneiden; das Ergebnis immer in der Vorschau prüfen.\n\nDie Änderung gilt in Millimetern auf dem Papier, unabhängig von der Breite.", "bed": "Größe des Druckbetts in mm (X und Y). Die Vorschau und die Begrenzung der G-Code-Koordinaten richten sich danach.\n\nBitte mit den echten Maßen deines Druckers prüfen. Voreinstellung: 256 × 256 mm. Die Maschinen-Y-Untergrenze und der Spitzenversatz bestimmen zusammen den erreichbaren Bereich AUF DEM PAPIER. Der Ursprung und die Bettmaße bleiben unverändert.", "paper": "Breite und Höhe deines Papiers in mm. Die Auswahl darüber setzt Standardformate.\n\nDas Papier muss komplett auf das Druckbett passen. Ein A4-Blatt (210 × 297 mm) ist für ein 256-mm-Bett zu groß.", "corner": "Physische Papier-/Bett-Koordinate (nicht Düsenkoordinate) der linken unteren Papierecke in mm (X, Y). Ursprung (0/0) ist die linke vordere Ecke des Druckbetts.\n\nDas Papier muss vollständig auf dem Bett liegen. Die Position der Papierecke vorher an einem Probestrich prüfen.", "margin": "Freier Rand ringsum zwischen Papierkante und Zeichnung in mm (graue gestrichelte Linie in der Vorschau). Verhindert, dass der Stift über die Papierkante hinaus fährt.", "width": "Breite des Designs auf dem Papier in mm. Die Höhe ergibt sich aus dem Seitenverhältnis der SVG.\n\n\"Einpassen\" wählt die größtmögliche Breite innerhalb des Papiers (abzüglich Rand), \"Zentrieren\" setzt beide Versätze auf 0.", "rot": "Dreht das Design um seine Mitte in Grad. Positive Werte drehen im Uhrzeigersinn (Blick von oben aufs Papier).\n\nMit den Knöpfen in 90°-Schritten, z. B. für ein Querformat-Design auf Hochformat-Papier.", "off": "Verschiebt das Design gegenüber der Papiermitte in mm. Waagerecht positiv = nach rechts, senkrecht positiv = nach oben.\n\nDas Design kann auch direkt in der Vorschau mit der Maus verschoben werden.", "mirror": "Spiegelt das Design waagerecht (links und rechts vertauscht). Nützlich z. B. für Durchzeichnen auf der Papierrückseite.", "clip": "Schneidet alle Linien, die über den Papierrand (inklusive Rand-Einstellung) hinausragen, ab, so dass der Stift nie neben das Papier fährt.\n\nIst die Option aus, warnt das Programm vor dem Speichern, falls etwas außerhalb des Papiers liegt.", "outline": "Zeichnet die Umrisse der gefüllten (schwarzen/grauen) Formen mit dem Stift nach.\n\nAusschalten, wenn nur die Schraffur gewünscht ist.", "stroke": "Zeichnet die Strichlinien (stroke) des SVG als Linien. Die Strichbreite wird nicht berücksichtigt, es wird die Mittellinie gezeichnet.", "hatch": "Füllt schwarze und graue Flächen mit parallelen Linien (Schraffur). Je dunkler die Fläche, desto dichter (nur mit \"Grautöne\" an).\n\nWeiß gefüllte Formen sparen die Schraffur aus. Ohne diese Option werden nur Umrisse und Linien gezeichnet.", "spacing": "Abstand zwischen zwei Schraffurlinien (bzw. zwei Konturlinien bei Konturfüllung) in mm. Kleiner = dichter und dunkler, aber deutlich längere Zeichendauer.\n\nBei Konturfüllung etwa die Stiftbreite wählen (0,3 bis 0,4 mm), damit die Fläche vollflächig gefüllt ist.\n\nSinnvoll ist etwa das 2- bis 3-fache der Strichbreite (Fineliner 0,3 bis 0,5 mm: 0,8 bis 1,5 mm; Bleistift: 0,6 bis 1,2 mm).", "angle": "Richtung der Schraffur in Grad relativ zum Papier (0° = waagerecht, 90° = senkrecht). Unabhängig von der Drehung des Designs.", "cross": "Zeichnet die dunkelsten Flächen zusätzlich in einer zweiten Richtung (+90°). So entsteht eine Kreuzschraffur und die Fläche wird dunkler.", "inset": "Lässt die Schraffurlinien um diesen Wert (mm) vor dem Rand der Fläche enden. So ragt der Strich der Schraffur nicht über die Umrisslinie hinaus. Etwa die halbe Strichbreite ist ein guter Wert. 0 = bis zum Rand.", "grey": "Bildet Grautöne der Füllung durch den Linienabstand ab: Dunkle Flächen werden voll schraffiert, hellere Grautöne mit jeder 2., 3. oder 4. Linie.\n\nOhne diese Option werden alle nicht weißen Füllungen gleich dicht schraffiert. Sehr helle Grautöne werden nur schwach schraffiert.", "simp": "Glättet und vereinfacht die Konturlinien. Ein höherer Wert (z. B. 0,2 mm) ergibt weniger Punkte und eine ruhigere, schnellere Zeichnung, verliert aber feine Details. Für höchste Qualität 0,03 bis 0,1 mm. 0 = aus.", "minlen": "Linien, die kürzer als dieser Wert sind, werden weggelassen. So verschwinden Punkte und Rauschen, die den Stift nur unnötig auf- und abfahren lassen.", "profile": "Setzt Zeichen-Geschwindigkeit, Beschleunigung und Absetz-Tempo auf qualitätsorientierte Startwerte.\n\nFineliner: 20 mm/s, 800 mm/s².\nBleistift: noch langsamer (15 mm/s, 500 mm/s²), damit die Mine nicht bricht oder ruckt.\n\nSobald du einen der drei Werte änderst, springt die Auswahl auf \"Eigene Werte\".", "zup": "Z-Höhe, bei der der Stift sicher über dem Papier schwebt (Fahrhöhe). Empfehlung: Berührungshöhe + 3 bis 5 mm.\n\nGrößer = sicherer, aber jede Linie dauert etwas länger.", "zdown": "WICHTIGSTER WERT!\n\nZ-Höhe, bei der der Stift schreibt. Beim Bambu-Drucker ist Z = 0 die Position, bei der die Düse das Bett berührt. Ragt der Stift z. B. 3 mm heraus, ist die Berührungshöhe etwa 3,1 mm.\n\nSo findest du sie: Drucker referenzieren (Home), Papier auflegen, Kopf über die Papiermitte fahren, Z in 1-mm- und zuletzt 0,1-mm-Schritten absenken, bis die Stiftspitze das Papier gerade berührt. Diesen Wert trägst du ein (bei federndem Halter 0,3 bis 0,5 mm weniger für leichten Druck).\n\nImmer von oben herantasten und vorher mit einem Probestrich prüfen. Zu tief drückt den Stift gegen das Bett!", "fdraw": "Geschwindigkeit beim Zeichnen in mm/min (1200 = 20 mm/s). Langsamer = sauberere Linien, weniger Vibration.\n\nFür höchste Qualität: Fineliner 900 bis 1500, Bleistift 600 bis 1000. Bei Wellen in Kreisen oder an Ecken weiter senken.", "accel": "Beschleunigung in mm/s² (wird als M204 S… an den Drucker gesendet). Bambu-Drucker beschleunigen standardmäßig sehr stark, das lässt Linien an Ecken und Kurven nachschwingen.\n\nNiedrig (500 bis 1000) = ruhige, saubere Linien. 0 = nicht senden.\n\nDer Drucker kann den Wert je nach Geschwindigkeitsprofil (Silent/Standard/Sport) begrenzen oder ersetzen.", "ftravel": "Geschwindigkeit der Leerfahrten mit angehobenem Stift in mm/min (6000 = 100 mm/s). Hier kann schneller gefahren werden. Bei starkem Rütteln des Papiers oder Druckkopfs auf 4000 senken.", "fz": "Geschwindigkeit der Auf- und Abwärtsbewegung des Stifts in mm/min. Gilt fürs Anheben und für den schnellen Teil des Absenkens. Der letzte Millimeter vor dem Papier läuft mit \"Absetzen langsam\".", "fland": "Geschwindigkeit der letzten 1 mm Absenkbewegung vor dem Papier in mm/min. Ein langsames Aufsetzen verhindert Tintenklekse (Fineliner), abgebrochene Minen (Bleistift) und Aufschlagspuren am Strichanfang.", "home": "Fügt G28 (Referenzfahrt) ein. Der Halter darf beim Homing NICHT montiert sein. Standard beim Zeichnen: eine Datei mit Montagepause (M400 U1), dann manuell fortsetzen. „Zwei Dateien“ trennt Homing und Plotten. Ohne Homing nur aus einer bereits referenzierten, sicheren Position starten.", "style": "Nur Außenlinie: Es werden nur die Umrisse der Formen und die Strichlinien des SVG gezeichnet.\n\nSchraffiert: Zusätzlich werden schwarze und graue Flächen mit parallelen Linien gefüllt (Außenlinie bleibt erhalten). Weiß gefüllte Formen sparen die Schraffur aus. Graue Füllungen werden heller (lockerer) schraffiert.\n\nKonturfüllung (folgt dem Rand): Die Fläche wird nicht schraffiert, sondern mit Linien gefüllt, die der Kontur folgen. Die Außenlinie wird Schritt für Schritt nach innen versetzt (wie die Ringe eines Baumstamms), bis die Fläche voll ist. Das ist bei Buchstaben und schmalen Flächen deutlich schneller als Schraffur, weil der Stift selten abgesetzt wird, und sieht sauberer aus. Der Linienabstand sollte etwa der Stiftbreite entsprechen (0,3 bis 0,4 mm für vollflächiges Ausmalen). Winkel und Kreuzschraffur gelten hier nicht. Weiße Lücken, die zwischen den Ringen übrig bleiben (in schmalen Strichen, an Strichenden und Verbindungen), schließt das Programm automatisch mit Mittellinien und kurzen Linien. Dabei fährt der Stift nur dort über bereits gemalte Stellen, wo es nötig ist. Voraussetzung: Der Linienabstand ist etwa so groß wie die Stiftbreite.", "pause": "STANDARD BEIM ZEICHNEN (Haken aus): Eine Datei. Nach Homing OHNE Stifthalter fährt das Bett auf Z oben + 50 mm (maximal Z256), der Kopf fährt in den erreichbaren Bereich und pausiert per M400 U1. Am X2D kann der Stifthalter am Auswurfschacht montiert werden. Erst im Stillstand montieren und vor dem Fortsetzen Hände aus dem Druckraum nehmen.\n\nOPTIONAL (Haken an): Zwei Dateien. Teil 1 referenziert ohne Stifthalter und fährt das Bett auf Wechselhöhe. Teil 2 erst nach Montage starten, ohne erneutes Homing. Zwischen den Aufträgen nicht ausschalten oder Motoren lösen. Die Firmware kann bei einer Pause eigene Fahrbewegungen ausführen; die Y-Grenze schützt die vom Generator erzeugten Fahrbefehle.", "sim": "Spielt das Zeichnen als Animation ab, in der Reihenfolge und mit den Geschwindigkeiten aus den Einstellungen. Ein roter Ring zeigt den Kopf: gefüllt = Stift unten, leer = Leerfahrt. Gezeichnet wird in der Farbe der Linie.\n\nSimulation starten / Pause / Weiter: Abspielen anhalten und fortsetzen. Mit dem Schieberegler springst du an eine beliebige Stelle. Tempo: Die Simulation läuft schneller als in echt (z. B. 60× = eine Minute Zeichnen in einer Sekunde). Ende: zurück zur normalen Ansicht mit dem fertigen Bild.\n\nSo erkennst du Umwege, unnötige Leerfahrten und die Reihenfolge der Linien, bevor du den Drucker startest. Ändert sich eine Einstellung, wird neu berechnet und die Simulation beginnt wieder von vorn. Die Zeit ist eine Schätzung wie die Dauer im Infofeld; der echte Drucker kann etwas langsamer sein.", "knife": "Klingenversatz: Abstand zwischen der Drehachse des Klingenhalters und der Klingenspitze. Die Spitze läuft der Achse (dem Druckkopf) hinterher. Typisch sind 0,25 bis 0,6 mm, bei Klingen mit größerem Winkel (z. B. 60°) meist mehr. Den genauen Wert findest du beim Händler oder Hersteller der Klinge, oder du misst ihn.\n\nZu klein: Ecken werden abgerundet. Zu groß: Ecken schießen über. Mit einem Probeschnitt (kleines Quadrat) überprüfen und in kleinen Schritten anpassen.", "cornerang": "Eckenwinkel: Ab diesem Richtungswechsel fährt der Kopf an der Ecke einen kleinen Bogen um die Ecke herum, damit sich die Klinge dreht und die Ecke sauber wird. Kleinere Winkel (Kurven) werden ohne Bogen gefahren.\n\nStandard 25°.", "overcut": "Überschnitt: Geschlossene Konturen werden an einer geraden Kante gestartet und laufen am Ende ein Stück über den Startpunkt hinaus. So wird die Kontur sicher ganz durchgeschnitten und es bleibt kein Steg stehen. Üblich sind 0,5 bis 2 mm.\n\nKonturen starten nie in einer Ecke, sondern in der Mitte ihrer längsten Kante.", "zup_cut": "Höhe der Klinge beim Verfahren (abgehoben). Die Klingenspitze muss dabei deutlich über dem Material sein, normalerweise 3 bis 5 mm über „Z Klinge unten“.\n\nAchtung: Zu niedrig, und die Klinge schleift beim Verfahren über das Material.", "zdown_cut": "Höhe des Klingenhalters beim Schneiden. Sie bestimmt die Schnitttiefe: Die Folie soll ganz durchgeschnitten werden, das Trägerpapier darunter nicht (Anschneiden, „Kiss-Cut“).\n\nVon oben in Schritten von 0,05 mm herantasten und mit einem kleinen Probeschnitt prüfen. Zu tief: Die Klinge schneidet das Trägerpapier durch, dringt in die Unterlage ein oder beschädigt die Bauplatte.\n\nDer starre Klingenhalter gleicht keine Höhenunterschiede aus. Das Material muss plan aufliegen.", "profile_cut": "Startwerte für Geschwindigkeit, Beschleunigung und langsames Absetzen der Klinge.\n\nVinylfolie: 25 mm/s, 500 mm/s². Papier / dünne Folie: 20 mm/s, 400 mm/s². Das Absetzen erfolgt besonders langsam, damit die Klinge nicht ins Material springt.\n\nDas sind nur Startwerte. Langsamer schneidet in der Regel sauberer. Zuerst einen kleinen Probeschnitt machen. Sobald du einen der Werte änderst, springt die Auswahl auf „Eigene Werte“.", "fdraw_cut": "Geschwindigkeit beim Schneiden in mm/min (1500 mm/min = 25 mm/s). Zu schnell: Die Klinge schwingt, Ecken und Kurven werden ungenau, das Material kann verrutschen. Im Zweifel langsamer.", "ymin": "Kleinste erreichbare absolute Maschinen-Y-Koordinate mit montiertem Halter. Beim X2D zunächst 40 mm; tatsächlichen Freiraum prüfen und bei Bedarf Sicherheitsabstand hinzufügen. Das ist die mechanische Grenze des Druckkopfs, NICHT die Y-Koordinate der Stiftspitze auf dem Papier. Für andere Halter separat einstellen.", "yoffset": "Abstand der Spitze von der Düse Richtung Druckervorderseite (Y−). Positiver Wert: Spitze sitzt vor der Düse. Bei 40 mm Versatz fährt die Düse Y100, wenn die Spitze Papier-Y60 zeichnen soll. Maschinen-Y = Papier-Y + Versatz. Negativ ist für einen Halter hinter der Düse möglich. Standard Stift 40 mm, Schneiden 0 mm (Klingenhalter separat messen). Unabhängig von der Y-Untergrenze.", "testpattern": "Automatische A5-Querformat-Matrix mit 10 mm Rand. 10 reale Linienabstände zwischen Minimum und Maximum × 10 Winkel (0°, 5°, … 45°). In Paarform entstehen 200 Felder, einzeln 100. Bei Kreuzschraffur kommt jeweils eine zweite Richtung im 90°-Winkel hinzu. Die Feldgröße passt sich an die verfügbare Fläche an. Die Beschriftung wird mitgezeichnet. Geschwindigkeit und Z-Höhen gelten für alle Felder gleich.", "pause_cut": "Beim Schneiden sind zwei Dateien voreingestellt. Teil 1 ohne Klingenhalter ausführen, Halter danach montieren, Teil 2 starten. Eine Datei mit Montagepause ist optional; die Freigängigkeit des Klingenhalters bei Pause und Rückfahrt ist noch zu prüfen.", "card": "Positionierplotten: Das Trägerpapier wird zuerst eingelegt. Die Werkstückgröße wird als Rechteck in dessen erreichbarer Fläche zentriert. Der Werkstückversatz verschiebt dieses Rechteck, die normalen Design-Versätze verschieben nur das Motiv auf der Karte. Nach dem Zeichnen des Rechtecks pausiert der Drucker; Karte exakt innerhalb des Rechtecks fixieren. Motiv wird auf den Werkstückrand beschnitten.", "cardthickness": "Zusätzliche Dicke der aufgelegten Postkarte in Millimetern (Standard 0,30 mm). Z Stift oben und unten werden für das Motiv automatisch um diesen Betrag erhöht, damit die Spitze nach dem Einlegen nicht gegen die Karte gedrückt wird. Die Z-Höhen beziehen sich auf das Trägerpapier. Tatsächliche Dicke und erste Fahrten prüfen."}, "guide": "ANLEITUNG - STIFTPLOTTER\n========================\n\nNeben fast jedem Wert gibt es ein kleines \"?\" mit einer Erklärung.\n\n1. HARDWARE VORBEREITEN\n- Stift am Druckkopf befestigen, am besten mit einem Halter, der den Stift in Z-Richtung federnd führt (besonders wichtig beim Bleistift).\n- Die Stiftspitze muss einige Millimeter tiefer sitzen als die Düsenspitze.\n- Papier mit Kreppband oder Magneten fixieren. Es muss flach liegen und darf nicht rutschen.\n- Düse und Bett bleiben kalt, der G-Code enthält keine Heizbefehle.\n\n2. Z-HÖHE FINDEN\n- Beim Bambu-Drucker ist Z = 0 die Position, bei der die Düse das Bett berührt. Ragt der Stift z. B. 3 mm heraus, berührt er das Papier bei etwa Z = 3,1 mm (3 mm + ca. 0,1 mm Papier).\n- Drucker referenzieren (Home), Papier auflegen, Kopf über die Papiermitte fahren.\n- Z in 1-mm-Schritten absenken, zuletzt in 0,1-mm-Schritten, bis die Stiftspitze das Papier gerade berührt. Diesen Wert notieren.\n- \"Z Stift unten\" = Berührungshöhe (bei federndem Halter 0,3 bis 0,5 mm weniger für leichten Druck).\n- \"Z Stift oben\" = Berührungshöhe + 3 bis 5 mm.\n- Immer von oben nach unten annähern, nie zu tief fahren.\n\n3. EINSTELLUNGEN PRÜFEN\n- Bett- und Papiergröße sowie die Position der linken unteren Papierecke eintragen.\n- Stiftprofil wählen (Fineliner oder Bleistift).\n- Zum Prüfen zuerst ein kleines, einfaches SVG zeichnen (z. B. ein Quadrat und einen Kreis).\n- Zeichnet der Stift nicht: \"Z Stift unten\" in 0,2-mm-Schritten verringern. Drückt oder kratzt er: erhöhen.\n- Wellen an Ecken und Kreisen bedeuten Vibration: Zeichen-Geschwindigkeit und Beschleunigung weiter senken.\n- Liegt die Zeichnung nicht an der erwarteten Stelle, die Papier-Ecke (X, Y) korrigieren.\n\n4. DESIGN LADEN UND PLATZIEREN\n- \"SVG laden …\" (oder Datei ins Fenster ziehen). Das Design wird automatisch aufs Papier eingepasst.\n- Breite, Drehung, Versatz und Spiegeln einstellen. In der Vorschau kann das Design mit der Maus verschoben werden. Die blaue gestrichelte Linie zeigt den Rahmen des Designs.\n- Zeichenart wählen: nur Außenlinie, schraffiert (Winkel, Linienabstand, Kreuzschraffur) oder Konturfüllung (Linien folgen dem Rand nach innen, Linienabstand etwa Stiftbreite; für Text meist die beste Wahl).\n- \"Dicke ändern\": macht gefüllte Formen dicker oder dünner (Kontur nach außen/innen), und Strichlinien dicker (Zusatzlinien neben der Linie).\n\nTEXT ALS EINFACHE LINIE (INKSCAPE)\nNormale Schriften werden als Umriss gezeichnet (zwei Linien je Strich). Für eine einzige Linie je Strich braucht man Linienschriften. Die bringt Inkscape ab Version 1.0 mit:\n1. In Inkscape mit dem Textwerkzeug (T) auf die Fläche klicken und den Text tippen. Schrift und Größe sind egal, die Größe stellst du hier über \"Breite\" ein.\n2. Mit dem Auswahlwerkzeug (Pfeil) auf den Text klicken, damit er ausgewählt ist.\n3. Menü Erweiterungen > Text > Hershey Text … öffnen.\n4. Im Dialog eine Linienschrift wählen (z. B. eine einfache Sans-Schrift mit \"1-stroke\" oder eine Schreibschrift). Live-Vorschau einschalten, wenn vorhanden, dann Anwenden und Schließen.\n5. Den ursprünglichen Text löschen, falls er noch da ist. Es bleibt nur die Linienschrift.\n6. Datei > Speichern unter … als SVG speichern (Inkscape-SVG oder Reines SVG).\n7. Hier \"SVG laden …\". Der Zeichenstil ist bei Linienschrift egal.\n\nSIMULATION\n- Unter der Vorschau: \"Simulation starten\" spielt das Zeichnen ab (Tempo wählbar, Schieberegler zum Springen). Ein roter Ring zeigt den Kopf. \"Ende\" zeigt wieder das fertige Bild.\n\n5. G-CODE SPEICHERN UND DRUCKEN\n- Die beiden Z-Höhen stehen direkt über dem Speichern-Knopf. Nach dem Klick auf \"G-Code speichern …\" fragt das Programm noch einmal ausdrücklich, ob \"Z Stift oben\" und \"Z Stift unten\" stimmen. Erst nach \"Ja\" geht es weiter.\n- Danach die Datei auf den Drucker bringen.\n- Standard: Eine Datei mit Homing und Montagepause. Ohne Stifthalter starten, am Auswurfschacht in der Pause montieren und manuell fortsetzen. Optional „Zwei Dateien“ für zwei getrennte Aufträge einschalten.\n- Beim ersten echten Lauf neben dem Drucker bleiben, Finger am Stopp-Knopf.\n\nACHTUNG\n- Der Stifthalter darf beim Homing (G28) noch nicht montiert sein. Erst im Stillstand während der Montagepause befestigen. Bei zwei Dateien zuerst Teil 1 ohne Halter, dann Teil 2 nach der Montage starten.\n- Bei Druckern mit zwei Düsen darf die nicht benutzte Düse nicht über Papier oder Stift schleifen.\n- Ob dein Drucker eine rohe .gcode-Datei annimmt, ist nicht sicher. Falls die Datei abgelehnt wird, ist eine .gcode.3mf aus Bambu Studio nötig.\n- Stelle am Drucker ein ruhiges Geschwindigkeitsprofil (Silent oder Standard) ein. Ein höheres Profil kann die Werte aus dem G-Code überschreiben.\n\nY-FAHRGRENZE: Vor dem Montieren des Halters die tatsächliche Y-Untergrenze prüfen. Standard 40 mm; bei Bedarf Sicherheitsabstand hinzufügen. Der Ursprung bleibt unverändert. Teil 1 fährt vor dem Anbringen des Halters in den erreichbaren Bereich. Teil 2 wird bei Fahrbahnen in der roten Sperrzone nicht exportiert.\n\nEINE DATEI MIT MONTAGEPAUSE (Standard): G28 eingeschaltet lassen, „Zwei Dateien“ ausschalten. Der Drucker referenziert ohne Halter, fährt Z oben + 50 mm an und pausiert per M400 U1. Am X2D ist die Montage am Auswurfschacht möglich. Erst im Stillstand montieren; beim Fortsetzen Hände aus dem Druckraum. Die Y-Fahrgrenze gilt für die vom Programm erzeugten Fahrbefehle, nicht für interne Firmwarebewegungen.\n\nSPITZENVERSATZ: Die Vorschau zeigt Papierkoordinaten. Bei 40 mm Versatz nach vorne und Maschinen-Y-Untergrenze 40 mm kann die Stiftspitze Papier-Y0 bis Y216 erreichen (256-mm-Bett). Maschinen-Y = Papier-Y + 40 mm. Beide Werte sind unabhängig einstellbar. Der G-Code prüft beide Maschinen-Y-Grenzen, bevor er exportiert wird.\n\nTESTMUSTER: „Testmuster laden“ stellt A5 quer und 10 mm Rand ein. Zehn Linienabstände × zehn Schraffurwinkel von 0 bis 45 Grad in 5-Grad-Schritten. Vergleich einfache Schraffur, Kreuzschraffur oder beide in jedem Feld. Alle Werte werden mitgezeichnet.\n\nPOSITIONIERPLOTTEN: A5-Träger fixieren, Werkstückabmessungen und Dicke (Standard 0,30 mm) eingeben, SVG laden und auf dem Werkstück einpassen. Z-Höhen beziehen sich auf den Träger. Ein Auftrag: Homing ohne Halter, Montagepause, Umriss, Werkstückpause, Motiv mit Z-Korrektur. Kein erneutes Homing. In der Werkstückpause muss der Halter bereits montiert sein; den vollständigen Ablauf zunächst ohne Karte und mit sicherem Abstand prüfen. Nur im Stillstand einlegen und fixieren, Hände vor Fortsetzen aus dem Druckraum.\n", "guideCut": "ANLEITUNG SCHNEIDEN (SCHLEPPMESSER)\n==================================\n\nIm Schneidmodus werden nur die Konturen des SVG geschnitten (keine Füllung, keine Schraffur). Löcher, z. B. in Buchstaben wie O oder A, werden mit geschnitten. Innenkonturen kommen zuerst dran, der Außenrand zuletzt, damit das Teil möglichst lange Halt hat.\n\nNeben fast jedem Wert gibt es ein kleines \"?\" mit einer Erklärung.\n\n1. HARDWARE VORBEREITEN\n- Klinge in den Klingenhalter einsetzen. Die Klinge soll nur wenig herausragen, bei dünner Folie nur etwas mehr als die Foliendicke (Rändelkappe am Halter, Herstellerhinweise beachten).\n- Klingenhalter am Druckkopf befestigen. Er muss fest sitzen und darf nicht wackeln.\n- Material (z. B. Aufkleberfolie auf Trägerpapier) flach und rutschfest auf eine Schneidunterlage oder Opferplatte legen und mit Kreppband fixieren. Die Bauplatte muss geschützt sein.\n- Düse und Bett bleiben kalt, der G-Code enthält keine Heizbefehle.\n- Vorsicht, die Klinge ist scharf. Beim Einbauen und Einstellen nicht an die Spitze fassen.\n\n2. Z-HÖHE FINDEN\n- Beim Bambu-Drucker ist Z = 0 die Position, bei der die Düse das Bett berührt. Die Klingenspitze liegt je nach Halter einige Millimeter darunter.\n- Drucker referenzieren (Home), Material auflegen, Kopf über das Material fahren.\n- Von oben in 1-mm-Schritten, zuletzt in 0,05-mm-Schritten, absenken, bis die Klinge das Material gerade berührt. Nie zu tief fahren.\n- \"Z Klinge unten\" = Höhe, bei der die Folie ganz durchgeschnitten wird, das Trägerpapier aber nicht (Anschneiden). Das findest du nur durch Probeschnitte.\n- \"Z Klinge oben\" = Berührungshöhe + 3 bis 5 mm.\n\n3. PROBESCHNITT\n- Zuerst ein kleines Quadrat (z. B. 20 x 20 mm) und einen kleinen Kreis schneiden, am besten auf einem Reststück.\n- Folie nicht durch: Z in 0,05-mm-Schritten verringern. Trägerpapier durchgeschnitten oder tief eingeschnitten: Z erhöhen.\n- Ecken abgerundet oder überstehend: Klingenversatz anpassen (Abstand von der Drehachse zur Klingenspitze, typisch 0,25 bis 0,6 mm).\n- Kontur nicht ganz geschlossen: Überschnitt erhöhen.\n- Material verrutscht oder Klinge schwingt: Geschwindigkeit und Beschleunigung senken.\n\n4. DESIGN LADEN UND PLATZIEREN\n- \"SVG laden …\" (oder Datei ins Fenster ziehen). Das Design wird automatisch aufs Material eingepasst.\n- Text und Formen vorher in Inkscape in Pfade umwandeln (Pfad > Objekt in Pfad). Linienschriften (Hershey) sind zum Schneiden ungeeignet, weil sie nur Linien ohne Umriss sind.\n- Nur Formen mit Kontur bzw. dunkler Füllung werden geschnitten. Helle oder weiße Formen (z. B. ein weißer Stern auf einer schwarzen Scheibe) gelten als Aussparung und werden NICHT geschnitten. Soll dort ein Loch entstehen, in Inkscape ein echtes Loch erzeugen (Pfad > Differenz).\n- Breite, Drehung, Versatz und Spiegeln einstellen. In der Vorschau kann das Design mit der Maus verschoben werden. Die Simulation zeigt den Weg des Kopfes. Die kleinen Bögen an Ecken und der Überschnitt sind gewollt.\n- Papiergröße und -position stehen für das Materialstück (Aufkleberbogen). Der Rand begrenzt den Schneidbereich.\n\n5. G-CODE SPEICHERN UND SCHNEIDEN\n- Die beiden Z-Höhen stehen direkt über dem Speichern-Knopf. Nach dem Klick auf \"Schnitt-G-Code speichern …\" fragt das Programm erst nach den Z-Höhen und dann nach einer Sicherheitsprüfung. Erst nach \"Ja\" geht es weiter.\n- Teil 1 (nur Homing) startet OHNE Klingenhalter. Danach den Klingenhalter anbringen und Teil 2 (Schneiden) starten.\n- Beim ersten Lauf neben dem Drucker bleiben, Hand am Stopp-Knopf.\n\nACHTUNG\n- Alles auf eigene Gefahr. Schneiden mit einem 3D-Drucker ist eine zweckfremde Nutzung und kann Drucker, Bauplatte, Klinge und Material beschädigen.\n- Ein falscher Z-Wert kann die Klinge ins Bett treiben. Immer von oben herantasten.\n- Der Klingenhalter ist starr und gleicht keine Höhenunterschiede aus. Nur plan aufliegendes, dünnes Material schneiden (Folie, Papier). Dickes oder hartes Material nicht schneiden.\n- Seitliche Kräfte belasten den Druckkopf. Niedrige Geschwindigkeit und Beschleunigung wählen.\n- Hände vom Arbeitsbereich fernhalten, solange der Drucker läuft.\n- Ob dein Drucker eine rohe .gcode-Datei annimmt, ist nicht sicher. Falls die Datei abgelehnt wird, ist eine .gcode.3mf aus Bambu Studio nötig.\n\nY-FAHRGRENZE: Vor dem Montieren des Halters die tatsächliche Y-Untergrenze prüfen. Standard 40 mm; bei Bedarf Sicherheitsabstand hinzufügen. Der Ursprung bleibt unverändert. Teil 1 fährt vor dem Anbringen des Halters in den erreichbaren Bereich. Teil 2 wird bei Fahrbahnen in der roten Sperrzone nicht exportiert.\n\nEINE DATEI MIT MONTAGEPAUSE (optional im Schneidemodus): G28 eingeschaltet lassen, „Zwei Dateien“ ausschalten. Der Drucker referenziert ohne Halter, fährt Z oben + 50 mm an und pausiert per M400 U1. Firmwaregesteuertes Parken und Fortsetzen zuerst vollständig ohne Halter testen. Die Y-Fahrgrenze gilt für die vom Programm erzeugten Fahrbefehle, nicht für interne Firmwarebewegungen.\n\nSPITZENVERSATZ: Die Vorschau zeigt Papierkoordinaten. Bei 40 mm Versatz nach vorne und Maschinen-Y-Untergrenze 40 mm kann die Stiftspitze Papier-Y0 bis Y216 erreichen (256-mm-Bett). Maschinen-Y = Papier-Y + 40 mm. Beide Werte sind unabhängig einstellbar. Der G-Code prüft beide Maschinen-Y-Grenzen, bevor er exportiert wird.\n"}</script>
 <script type="text/plain" id="engine-src">"use strict";
 /* Rechenkern: Geometrie, Versatz, Schraffur, Konturfuellung, Reihenfolge, G-Code.
    Laeuft im Web-Worker und im Hauptthread (identischer Code). Punkte sind {x, y}, alle Masse in mm. */
@@ -678,8 +678,41 @@ var Engine = (function () {
     var pos = mountingPosition(m);
     return { x: pos.x, y: pos.y - m.yOffset };
   }
+  function cardBounds(p) {
+    var range = reachableY(p), xmin = Math.max(0,p.paperX), xmax = Math.min(p.bedX,p.paperX+p.paperW);
+    var ymin = Math.max(range.min,p.paperY), ymax = Math.min(range.max,p.paperY+p.paperH);
+    if (!validYLimit(p) || ![p.paperX,p.paperY,p.paperW,p.paperH,p.cardW,p.cardH,p.cardOffX,p.cardOffY].every(Number.isFinite) ||
+        p.cardW <= 0 || p.cardH <= 0 || p.paperX < 0 || p.paperY < 0 || p.paperX+p.paperW > p.bedX+1e-8 || p.paperY+p.paperH > p.bedY+1e-8)
+      throw new Error("Trägerpapier oder Werkstück passt nicht vollständig auf das Druckbett.");
+    var x = (xmin+xmax-p.cardW)/2+p.cardOffX, y = (ymin+ymax-p.cardH)/2+p.cardOffY;
+    if (x < xmin-1e-8 || x+p.cardW > xmax+1e-8 || y < ymin-1e-8 || y+p.cardH > ymax+1e-8)
+      throw new Error("Werkstück muss vollständig auf dem erreichbaren Bereich des Trägers liegen.");
+    return {x:x,y:y,w:p.cardW,h:p.cardH};
+  }
+  function cardParams(p) {
+    var rect = cardBounds(p);
+    if (!Number.isFinite(p.cardThickness) || p.cardThickness < 0 || p.cardThickness > 10)
+      throw new Error("Postkartendicke muss zwischen 0 und 10 mm liegen.");
+    if (!Number.isFinite(p.margin) || p.margin < 0 || 2*p.margin >= Math.min(rect.w,rect.h))
+      throw new Error("Zeichenrand ist zu groß für das Werkstück.");
+    return Object.assign({},p,{positionMode:false,paperX:rect.x,paperY:rect.y,paperW:rect.w,paperH:rect.h,clip:true});
+  }
+  function buildWorkpiece(d,p) {
+    if (p.cut) throw new Error("Positionierplotten ist nur mit Stift möglich.");
+    var card = cardBounds(p), inner = cardParams(p), r = build(d,inner);
+    var x=card.x,y=card.y,w=card.w,h=card.h;
+    var guide = [[{x:x,y:y},{x:x+w,y:y},{x:x+w,y:y+h},{x:x,y:y+h},{x:x,y:y}]];
+    r.workpiece = {card:card, guidePaths:guide, motifPaths:r.paths};
+    r.paths = guide.concat(r.paths);
+    r.outlinePaths += 1;
+    r.outsideYLimit = outsideYLimits(r.paths,p);
+    estimate(r,p,mountingTipPosition(p));
+    return r;
+  }
+
   function build(d, p) {
     if (d.testPattern) return buildTestPattern(p);
+    if (p.positionMode) return buildWorkpiece(d,p);
     var res = { paths: [], frame: null, drawLen: 0, travelLen: 0, seconds: 0, liftCount: 0,
                 outsidePaper: false, outsideBed: false, outsideYLimit: false, hatchLines: 0, outlinePaths: 0 };
     var pl = new Placement(d, p);
@@ -799,57 +832,69 @@ var Engine = (function () {
   }
   function testSpacings(p) {
     if (!Number.isFinite(p.testMin) || !Number.isFinite(p.testMax) ||
-        p.testMin < 0.1 || p.testMax > 5 || p.testMax - p.testMin < 0.04 - 1e-8)
-      throw new Error("Testmuster: Linienabstand 0,10 bis 5,00 mm, min. 0,04 mm Unterschied zwischen Minimum und Maximum.");
-    return Array.from({length: 5}, function (_, i) {
-      return Math.round((p.testMin + (p.testMax - p.testMin) * i / 4) * 100) / 100;
+        p.testMin < 0.1 || p.testMax > 5 || p.testMax - p.testMin < 0.09 - 1e-8)
+      throw new Error("Testmuster: Linienabstand 0,10 bis 5,00 mm, min. 0,09 mm Unterschied zwischen Minimum und Maximum.");
+    return Array.from({length: 10}, function (_, i) {
+      return Math.round((p.testMin + (p.testMax - p.testMin) * i / 9) * 100) / 100;
     });
   }
   function testPatternBounds(p) {
     var range = reachableY(p), margin = Math.max(0, p.margin);
     var xmin = Math.max(0, p.paperX + margin), xmax = Math.min(p.bedX, p.paperX + p.paperW - margin);
     var ymin = Math.max(range.min, p.paperY + margin), ymax = Math.min(range.max, p.paperY + p.paperH - margin);
-    // Fuenf gleich grosse Quadrate plus Beschriftung. Tatsächlicher Abstand in mm bleibt fest.
-    var step = Math.min(16, (xmax - xmin - 22) / 5, (ymax - ymin - 25) / 5);
-    if (!validYLimit(p) || !(step >= 10))
-      throw new Error("Testmuster benötigt mindestens 72 × 75 mm erreichbare Papierfläche innerhalb des Rands.");
-    var width = 22 + step * 5, height = 25 + step * 5;
-    var x = (xmin + xmax - width) / 2, y = (ymin + ymax - height) / 2;
-    return { x: x, y: y, width: width, height: height, step: step };
+    var width = xmax - xmin, height = ymax - ymin;
+    // Den vollen erreichbaren Bereich nutzen, nicht auf quadratische Felder begrenzen.
+    var stepX = (width - 13) / 10, stepY = (height - 20) / 10;
+    if (!validYLimit(p) || !(stepX >= 7 && stepY >= 6))
+      throw new Error("Testmuster benötigt mindestens 83 × 80 mm erreichbare Papierfläche innerhalb des Rands.");
+    return { x:xmin,y:ymin,width:width,height:height,stepX:stepX,stepY:stepY,splitX:stepX>=stepY };
   }
   function buildTestPattern(p) {
-    if (p.cut) throw new Error("Das Schraffur-Testmuster ist nur für den Stiftmodus bestimmt.");
+    if (p.cut || p.positionMode) throw new Error("Das Schraffur-Testmuster ist nur für den normalen Stiftmodus bestimmt.");
     var spacings = testSpacings(p), b = testPatternBounds(p);
-    var rows = [{angle:0,cross:false,label:"0"}, {angle:45,cross:false,label:"45"},
-                {angle:90,cross:false,label:"90"}, {angle:0,cross:true,label:"0+90"},
-                {angle:45,cross:true,label:"45+135"}];
-    var labels = [], fills = [], cells = [], top = b.y + b.height, left = b.x + 22;
-    var size = b.step - 2.4, gridTop = top - 18;
-    testText("SCHRAFFUR TEST", b.x + b.width / 2, top - 2.5, 3.2, labels);
-    testText("ABSTAND MM", left + 2.5 * b.step, top - 8, 2.7, labels);
-    testText("WINKEL", b.x + 10, top - 11.5, 2.5, labels);
-    testText("GRAD", b.x + 10, top - 15, 2.5, labels);
+    var variant = p.testVariant || 0; // 0: Paar, 1: einfach, 2: Kreuz
+    var rows = Array.from({length:10},function (_,i) { return i*5; });
+    var labels = [], fills = [], cells = [], top = b.y + b.height, left = b.x + 13, gridTop = top - 13;
+    var font = Math.min(3, b.stepX / 3.8, b.stepY / 2);
+    testText("SCHRAFFUR TEST", b.x + b.width / 2, top - 2, 3.2, labels);
+    testText("ABSTAND MM", left + 5*b.stepX, top - 6, 2.4, labels);
+    testText("GRAD", b.x + 6.5, top - 10.5, 2.4, labels);
     spacings.forEach(function (spacing, col) {
-      testText(spacing.toFixed(2).replace(".", ","), left + (col + 0.5) * b.step, top - 14, 2.7, labels);
+      testText(spacing.toFixed(2).replace(".", ","), left + (col + 0.5) * b.stepX, top - 10, font, labels);
     });
-    rows.forEach(function (row, r) {
-      var cy = gridTop - (r + 0.5) * b.step;
-      testText(row.label, b.x + 10, cy, 2.9, labels);
-      spacings.forEach(function (spacing, col) {
-        var cx = left + (col + 0.5) * b.step;
-        var x0 = cx - size / 2, x1 = cx + size / 2, y0 = cy - size / 2, y1 = cy + size / 2;
-        var box = [{x:x0,y:y0},{x:x1,y:y0},{x:x1,y:y1},{x:x0,y:y1}];
-        var shape = [{polys:[box],evenOdd:false,erase:false,step:1}];
-        var at = fills.length;
-        hatchPass(shape, row.angle, spacing, 0.1, false, fills);
-        if (row.cross) hatchPass(shape, row.angle + 90, spacing, 0.1, true, fills);
-        cells.push({spacing:spacing,angle:row.angle,cross:row.cross,x0:x0,x1:x1,y0:y0,y1:y1,hatchLines:fills.length-at});
-        labels.push(box.concat([box[0]]));
-      });
+    function sample(x0,x1,y0,y1,angle,spacing,cross) {
+      var box = [{x:x0,y:y0},{x:x1,y:y0},{x:x1,y:y1},{x:x0,y:y1}];
+      var shape = [{polys:[box],evenOdd:false,erase:false,step:1}], at = fills.length;
+      hatchPass(shape, angle, spacing, 0.1, false, fills);
+      if (cross) hatchPass(shape, angle + 90, spacing, 0.1, true, fills);
+      cells.push({spacing:spacing,angle:angle,cross:cross,x0:x0,x1:x1,y0:y0,y1:y1,hatchLines:fills.length-at});
+      labels.push(box.concat([box[0]]));
+    }
+    rows.forEach(function (angle, r) {
+      var cy = gridTop - (r + 0.5) * b.stepY;
+      testText(String(angle), b.x + 6.5, cy, 2.8, labels);
+      for (var c = 0; c < spacings.length; c++) {
+        var col = r % 2 ? spacings.length - 1 - c : c;
+        var spacing = spacings[col], cx = left + (col + 0.5) * b.stepX;
+        var x0 = cx - b.stepX/2 + 0.65, x1 = cx + b.stepX/2 - 0.65;
+        var y0 = cy - b.stepY/2 + 0.65, y1 = cy + b.stepY/2 - 0.65;
+        if (variant === 1 || variant === 2) sample(x0,x1,y0,y1,angle,spacing,variant===2);
+        else if (b.splitX) {
+          sample(x0,cx-0.45,y0,y1,angle,spacing,false);
+          sample(cx+0.45,x1,y0,y1,angle,spacing,true);
+        } else {
+          sample(x0,x1,cy+0.45,y1,angle,spacing,false);
+          sample(x0,x1,y0,cy-0.45,angle,spacing,true);
+        }
+      }
     });
-    testText("PLUS = KREUZSCHRAFFUR", b.x + b.width / 2, b.y + 3.2, 2.7, labels);
-    var paths = labels.concat(fills), start = mountingTipPosition(p);
-    var res = {paths:order(paths,start),frame:[{x:b.x,y:b.y+b.height},{x:b.x+b.width,y:b.y+b.height},
+    var legend = variant===1 ? "EINFACHE SCHRAFFUR" : variant===2 ? "KREUZSCHRAFFUR" :
+      (b.splitX ? "LINKS EINFACH / RECHTS KREUZ" : "OBEN EINFACH / UNTEN KREUZ");
+    testText(legend, b.x + b.width / 2, b.y + 3.3, 2.7, labels);
+    var start = mountingTipPosition(p);
+    // Beschriftungen lokal optimieren; Schraffur bleibt in der serpentinischen Feldreihenfolge.
+    var paths = order(labels,start).concat(fills);
+    var res = {paths:paths,frame:[{x:b.x,y:b.y+b.height},{x:b.x+b.width,y:b.y+b.height},
       {x:b.x+b.width,y:b.y},{x:b.x,y:b.y}], drawLen:0,travelLen:0,seconds:0,liftCount:0,
       outsidePaper:false,outsideBed:false,outsideYLimit:outsideYLimits(paths,p),
       hatchLines:fills.length,outlinePaths:labels.length,testCells:cells,testBounds:b};
@@ -1188,12 +1233,39 @@ var Engine = (function () {
     return Number.isFinite(m.zUp) && Number.isFinite(m.zDown) && pauseZ(m) <= 256;
   }
 
-  function gcodeWrite(paths, m, label, version) {
+  function workpieceMachine(m) {
+    if (!m.positionMode || m.cut || m.pause) throw new Error("Positionierplotten benötigt eine ungeteilte Stiftdatei.");
+    if (!Number.isFinite(m.cardThickness) || m.cardThickness < 0 || m.cardThickness > 10)
+      throw new Error("Postkartendicke muss zwischen 0 und 10 mm liegen.");
+    if (!(m.zUp > m.zDown)) throw new Error("Z Stift oben muss größer sein als Z Stift unten.");
+    var plotM = Object.assign({},m,{zUp:m.zUp+m.cardThickness,zDown:m.zDown+m.cardThickness});
+    if (!validPauseZ(plotM)) throw new Error("Montagehöhe inklusive Postkartendicke überschreitet Z256 mm.");
+    return plotM;
+  }
+  function validateWorkpiece(m,w) {
+    var plotM=workpieceMachine(m), card=cardBounds(m), inner=cardParams(m);
+    if (!w || !w.guidePaths || w.guidePaths.length!==1 || !w.motifPaths || w.motifPaths.length===0)
+      throw new Error("Positionierplotten benötigt Umriss und Motiv.");
+    if (!w.card || ["x","y","w","h"].some(function(k){return Math.abs(w.card[k]-card[k])>1e-8 || !Number.isFinite(w.card[k]);}))
+      throw new Error("Werkstückposition hat sich geändert. Bitte neu berechnen.");
+    var expected = [{x:card.x,y:card.y},{x:card.x+card.w,y:card.y},{x:card.x+card.w,y:card.y+card.h},{x:card.x,y:card.y+card.h},{x:card.x,y:card.y}];
+    if (w.guidePaths[0].length!==5 || expected.some(function(pt,i){var q=w.guidePaths[0][i];return !q || !Number.isFinite(q.x) || !Number.isFinite(q.y) || dist(pt,q)>1e-8;}))
+      throw new Error("Positionierumriss stimmt nicht mit dem Werkstück überein.");
+    var eps=1e-8, mg=inner.margin;
+    if (outsideYLimits(w.guidePaths.concat(w.motifPaths),m) ||
+        w.motifPaths.some(function(path){return path.some(function(pt){
+          return !Number.isFinite(pt.x) || !Number.isFinite(pt.y) || pt.x < card.x+mg-eps || pt.x > card.x+card.w-mg+eps ||
+            pt.y < card.y+mg-eps || pt.y > card.y+card.h-mg+eps;
+        });})) throw new Error("Motiv liegt außerhalb des sicheren Werkstückbereichs.");
+    return plotM;
+  }
+
+  function gcodeWrite(paths, m, label, version, workpiece) {
+    var plotM = m.positionMode ? validateWorkpiece(m,workpiece) : m;
     if (outsideYLimits(paths, m))
       throw new Error("Fahrbahn außerhalb der erreichbaren Papier-Y-Grenzen (Maschinen-Y-Untergrenze/Obergrenze oder Versatz ungültig).");
     if (m.home && !m.pause && !validPauseZ(m))
       throw new Error("Montagehöhe (Z oben + 50 mm) überschreitet Z256 mm.");
-    var slow = Math.min(1.0, m.zUp - m.zDown);
     var g = [];
     var now = new Date();
     var TL = m.cut ? "Klinge" : "Stift", TH = m.cut ? "Klingenhalter" : "Stifthalter";
@@ -1227,6 +1299,31 @@ var Engine = (function () {
     } else {
       g.push("; Start nur aus referenzierter Position innerhalb der Y-Fahrgrenze, Halter montiert.");
     }
+    if (m.positionMode) {
+      g.push("; PHASE 1 - Positionierumriss auf Traegerpapier");
+      emitPlotPaths(g, workpiece.guidePaths, m, TL);
+      var changeZ = pauseZ(plotM), park = mountingPosition(m);
+      g.push("G1 Z" + f3(changeZ) + " F" + Fd(m.fZ) + " ; Platz zum Einlegen des Werkstuecks");
+      g.push("G1 X" + C(park.x) + " Y" + C(park.y) + " F" + Fd(m.fTravel) + " ; erreichbare Position vor Pause");
+      g.push("M400 ; vorherige Bewegungen abschliessen");
+      g.push("M400 U1 ; Werkstueckpause - Postkarte exakt in das Rechteck einlegen und fixieren");
+      g.push("G90 ; nach Pause absolute Koordinaten");
+      g.push("G1 Z" + f3(changeZ) + " F" + Fd(m.fZ) + " ; Wechselabstand wieder anfahren");
+      g.push("G1 X" + C(park.x) + " Y" + C(park.y) + " F" + Fd(m.fTravel) + " ; erreichbare Position vor Z-Absenkung");
+      g.push("M400 ; XY-Bewegung abschliessen");
+      g.push("; PHASE 2 - Motiv; Z-Korrektur fuer Postkartendicke " + f3(m.cardThickness) + " mm");
+      emitPlotPaths(g, workpiece.motifPaths, plotM, TL);
+    } else {
+      emitPlotPaths(g, paths, m, TL);
+    }
+    g.push("G1 Z" + f3(plotM.zUp + 10) + " F" + Fd(m.fZ));
+    g.push("G1 X" + C(m.bedX / 2) + " Y" + C(Math.max(m.yMin, m.bedY - 10)) + " F" + Fd(m.fTravel) + " ; parken");
+    g.push("M400 ; warten bis fertig");
+    return g.join("\n") + "\n";
+  }
+
+  function emitPlotPaths(g, paths, m, TL) {
+    var slow = Math.min(1.0, m.zUp - m.zDown);
     if (m.accel > 0) g.push("M204 S" + Fd(m.accel) + " ; Beschleunigung");
     g.push("G1 Z" + f3(m.zUp) + " F" + Fd(m.fZ) + " ; " + TL + " hoch");
 
@@ -1248,10 +1345,6 @@ var Engine = (function () {
       }
     }
     if (down) g.push("G1 Z" + f3(m.zUp) + " F" + Fd(m.fZ));
-    g.push("G1 Z" + f3(m.zUp + 10) + " F" + Fd(m.fZ));
-    g.push("G1 X" + C(m.bedX / 2) + " Y" + C(Math.max(m.yMin, m.bedY - 10)) + " F" + Fd(m.fTravel) + " ; parken");
-    g.push("M400 ; warten bis fertig");
-    return g.join("\n") + "\n";
   }
 
   /** Teil 1: Homing ohne Halter, dann Wechselhoehe und sichere XY-Montageposition (kein M84). */
@@ -1274,7 +1367,7 @@ var Engine = (function () {
   }
 
   return {
-    JoinTol: JoinTol, pauseZ: pauseZ, validPauseZ: validPauseZ, validYLimit: validYLimit, outsideYLimits: outsideYLimits, reachableY: reachableY, mountingPosition: mountingPosition, mountingTipPosition: mountingTipPosition, testSpacings: testSpacings, testPatternBounds: testPatternBounds, build: build, gcodeWrite: gcodeWrite, gcodeHoming: gcodeHoming,
+    JoinTol: JoinTol, pauseZ: pauseZ, validPauseZ: validPauseZ, validYLimit: validYLimit, outsideYLimits: outsideYLimits, reachableY: reachableY, mountingPosition: mountingPosition, mountingTipPosition: mountingTipPosition, testSpacings: testSpacings, testPatternBounds: testPatternBounds, cardBounds: cardBounds, cardParams: cardParams, validateWorkpiece: validateWorkpiece, build: build, gcodeWrite: gcodeWrite, gcodeHoming: gcodeHoming,
     moveTime: moveTime, zTime: zTime, dist: dist, length: length
   };
 })();
@@ -1839,7 +1932,7 @@ var SvgLoader = (function () {
 (function () {
 "use strict";
 
-var VERSION = "3.1";
+var VERSION = "3.2";
 var TEXTS = JSON.parse(document.getElementById("texts").textContent);
 var TIPS = TEXTS.tips, GUIDE = TEXTS.guide;
 var ENGINE_SRC = document.getElementById("engine-src").textContent;
@@ -1910,6 +2003,8 @@ var U = {};               // Oberflaechen-Elemente
 var prev;                 // Vorschau
 var mode = "draw", modeChosen = false;   // "draw" = Zeichnen, "cut" = Schneiden
 function isCut() { return mode === "cut"; }
+function isPosition() { return mode === "position"; }
+var positionModeInitialized = false;
 function holder() { return isCut() ? "Klingenhalter" : "Stifthalter"; }
 function toolWord() { return isCut() ? "Klinge" : "Stift"; }
 
@@ -2047,6 +2142,7 @@ function buildUi() {
   U.gTest = group(L, "Schraffur-Testmuster");
   var testRange = rowNum2(U.gTest, "Linienabstand min. – max. [mm]", "testmin", "testmax", "testpattern", 0.1, 5, 2, 0.1, 0.3, 1.5);
   U.testMin = testRange[0]; U.testMax = testRange[1];
+  U.testVariant = rowSel(U.gTest, "Vergleich", "testvariant", "testpattern", ["Einfach und Kreuz (Paar)", "Nur einfache Schraffur", "Nur Kreuzschraffur"], 0);
   U.testLegend = h("div", { cls: "infotxt" });
   U.gTest.appendChild(U.testLegend);
   U.gTest.style.display = "none";
@@ -2069,6 +2165,7 @@ function buildUi() {
 
   // ===== Rechte Spalte =====
   var g2 = group(R, "Papier und Druckbett");
+  U.paperTitle = g2.querySelector("legend");
   var bed = rowNum2(g2, "Druckbett X × Y [mm]", "bedx", "bedy", "bed", 50, 1000, 0, 1, 256, 256);
   U.bedX = bed[0]; U.bedY = bed[1];
   U.yMin = rowNum(g2, "Maschinen-Y-Untergrenze [mm]", "ymin", "ymin", 0, 999, 1, 1, 40);
@@ -2084,6 +2181,18 @@ function buildUi() {
   var cor = rowNum2(g2, "Papier-Ecke links unten X, Y [mm]", "px", "py", "corner", 0, 1000, 1, 1, 20, 0);
   U.px = cor[0]; U.py = cor[1];
   U.margin = rowNum(g2, "Rand [mm]", "margin", "margin", 0, 100, 1, 1, 8);
+  U.gCard = group(R, "Werkstück (Postkarte)");
+  var cardSize = rowNum2(U.gCard, "Breite × Höhe [mm]", "cardw", "cardh", "card", 10, 1000, 1, 1, 148, 105);
+  U.cardW = cardSize[0]; U.cardH = cardSize[1];
+  U.cardThickness = rowNum(U.gCard, "Postkartendicke [mm]", "cardthickness", "cardthickness", 0, 10, 2, 0.05, 0.3);
+  var cardOff = rowNum2(U.gCard, "Versatz rechts / oben [mm]", "cardoffx", "cardoffy", "card", -1000, 1000, 1, 1, 0, 0);
+  U.cardOffX = cardOff[0]; U.cardOffY = cardOff[1];
+  U.gCard.appendChild(btn("Werkstück zentrieren", function() {
+    U.cardOffX.set(0); U.cardOffY.set(0); paramChanged();
+  }, "wide"));
+  U.cardInfo = h("div", {cls:"infotxt"});
+  U.gCard.appendChild(U.cardInfo);
+  U.gCard.style.display = "none";
 
   var g5 = group(R, "Stift und Maschine");
   U.legMach = g5.querySelector("legend");
@@ -2154,6 +2263,7 @@ function readStore() {
 }
 // Zeichnen: alter gespeicherter Zwei-Datei-Standard wird einmalig durch den neuen ersetzt.
 function settingKey(k, selectedMode) {
+  if (selectedMode === "position") selectedMode = "draw";
   if (k === "pause" && selectedMode === "draw") return "draw.splitFiles";
   return MODEKEYS[k] ? selectedMode + "." + k : k;
 }
@@ -2162,7 +2272,7 @@ function loadSettings() {
   for (var k in fields) {
     var kk = settingKey(k, mode);
     if (!(kk in o)) {
-      if (mode === "draw" && k !== "pause" && MODEKEYS[k] && (k in o)) kk = k;   // alte Speicherung ohne Modus
+      if ((mode === "draw" || mode === "position") && k !== "pause" && MODEKEYS[k] && (k in o)) kk = k;   // alte Speicherung ohne Modus
       else continue;
     }
     var f = fields[k], v = o[kk];
@@ -2189,35 +2299,45 @@ function saveSoon() { clearTimeout(saveTimer); saveTimer = setTimeout(saveSettin
 function applyMode(newMode) {
   saveSettings();                       // Werte des bisherigen Modus sichern
   mode = newMode; modeChosen = true;
-  if (isCut() && design && design.testPattern) {
+  if ((isCut() || isPosition()) && design && design.testPattern) {
     design = null; result = null; resultParams = null;
     clearTimeout(computeTimer); computeTimer = null;
     if (worker) { worker.terminate(); worker = null; }
     ++jobId; busy = false; prev.setResult(null, null);
-    U.lblSvg.textContent = "Kein Design geladen. Testmuster nur im Stiftmodus.";
+    U.lblSvg.textContent = "Kein Design geladen. Testmuster nur im normalen Zeichenmodus.";
   }
   updating = true;
-  U.profile.setItems(PROFILE_ITEMS[mode]);
-  var D = MODE_DEFAULTS[mode];
+  var profileMode = isPosition() ? "draw" : mode;
+  U.profile.setItems(PROFILE_ITEMS[profileMode]);
+  var D = MODE_DEFAULTS[profileMode];
   for (var k in D) fields[k].set(D[k]);
   loadSettings();                       // gespeicherte Werte dieses Modus
+  if (isPosition() && !positionModeInitialized) {
+    selectA5Landscape(5); positionModeInitialized = true;
+  }
   updating = false;
   refreshModeUi();
   simPause();
   paramChanged();
-  if (design) { clearTimeout(computeTimer); computeTimer = null; startCompute(); }
+  if (design) { clearTimeout(computeTimer); computeTimer = null; if (isPosition()) fitDesign(); else startCompute(); }
 }
 function refreshDesignUi() {
   var test = !!(design && design.testPattern);
   U.gGeometry.style.display = test ? "none" : "";
   U.gStyle.style.display = isCut() || test ? "none" : "";
   U.gTest.style.display = test ? "" : "none";
-  U.btnTest.style.display = isCut() ? "none" : "";
+  U.btnTest.style.display = isCut() || isPosition() ? "none" : "";
 }
 function refreshModeUi() {
   var c = isCut();
   refreshDesignUi();
   U.gCut.style.display = c ? "" : "none";
+  U.gCard.style.display = isPosition() ? "" : "none";
+  U.paperTitle.textContent = isPosition() ? "Trägerpapier und Druckbett" : "Papier und Druckbett";
+  U.margin.lbl.textContent = isPosition() ? "Zeichenrand auf Karte [mm]" : "Rand [mm]";
+  U.gGeometry.querySelector("legend").textContent = isPosition() ? "Motiv auf Werkstück" : "Größe und Ausrichtung";
+  U.clip.label.parentNode.style.display = isPosition() ? "none" : "";
+  U.pause.label.parentNode.style.display = isPosition() ? "none" : "";
   U.legMach.textContent = c ? "Klinge und Maschine" : "Stift und Maschine";
   U.yOffset.lbl.textContent = c ? "Klingenhalterversatz nach vorne [mm]" : "Stiftversatz nach vorne [mm]";
   U.profile.lbl.textContent = c ? "Schneidprofil" : "Stiftprofil";
@@ -2226,22 +2346,24 @@ function refreshModeUi() {
   U.zDown.lbl.textContent = "Z " + toolWord() + " unten [mm]";
   U.btnSave.textContent = c ? "Schnitt-G-Code speichern …" : "G-Code speichern …";
   U.pause.label.lastChild.textContent = "Zwei Dateien: Homing getrennt (" + holder() + " danach anbringen)";
-  U.lblPause.textContent = c ? "Standard: zwei Dateien. Eine Datei mit Montagepause ist alternativ möglich." : "Standard: eine Datei mit Montagepause nach G28. Haken nur für zwei getrennte Aufträge setzen.";
-  if (U.modeLabel) U.modeLabel.textContent = c ? "Modus: Schneiden" : "Modus: Zeichnen";
+  U.lblPause.textContent = isPosition() ? "Eine Datei: Montagepause, Positionierumriss, Werkstückpause, Motiv." : c ? "Standard: zwei Dateien. Eine Datei mit Montagepause ist alternativ möglich." : "Standard: eine Datei mit Montagepause nach G28. Haken nur für zwei getrennte Aufträge setzen.";
+  if (U.modeLabel) U.modeLabel.textContent = isPosition() ? "Modus: Positionierplotten" : c ? "Modus: Schneiden" : "Modus: Zeichnen";
   updateStyleEnabled();
 }
 function chooseMode(allowCancel) {
   var last = mode;
   var btns = [
-    { label: "Zeichnen (Stift)", value: "draw", primary: last !== "cut", focus: last !== "cut" },
-    { label: "Schneiden (Schleppmesser)", value: "cut", primary: last === "cut", focus: last === "cut" }
+    { label: "Zeichnen (Stift)", value: "draw", primary: last === "draw", focus: last === "draw" },
+    { label: "Schneiden (Schleppmesser)", value: "cut", primary: last === "cut", focus: last === "cut" },
+    { label: "Positionierplotten", value: "position", primary: last === "position", focus: last === "position" }
   ];
   if (allowCancel) btns.push({ label: "Abbrechen", value: null });
   return dialog({
     title: "Was möchtest du tun?",
     text: "Zeichnen: Ein Stift im Stifthalter zeichnet das Design auf Papier. Füllung per Schraffur oder Konturfüllung möglich.\n\n" +
           "Schneiden: Ein Schleppmesser im Klingenhalter schneidet die Konturen des Designs aus, z. B. Aufkleber aus Folie. Nur Linien, keine Füllung.\n\n" +
-          "Beide Modi laufen auf eigene Gefahr. Bitte vorher den Haftungsausschluss und die Sicherheitshinweise lesen.",
+          "Positionierplotten: Umriss auf Trägerpapier zeichnen, Postkarte in einer Pause einlegen, dann das Motiv auf der Karte zeichnen.\n\n" +
+          "Bitte vorher den Haftungsausschluss und die Sicherheitshinweise lesen.",
     buttons: btns, noEsc: !allowCancel, cancelValue: null
   });
 }
@@ -2252,8 +2374,9 @@ function readParams() {
   return {
     bedX: U.bedX.get(), bedY: U.bedY.get(), yMin: U.yMin.get(), yOffset: U.yOffset.get(),
     paperX: U.px.get(), paperY: U.py.get(), paperW: U.paperW.get(), paperH: U.paperH.get(), margin: U.margin.get(),
-    width: U.width.get(), rot: U.rot.get(), offU: U.offU.get(), offV: U.offV.get(), testMin: U.testMin.get(), testMax: U.testMax.get(),
-    mirror: U.mirror.get(), clip: U.clip.get(),
+    width: U.width.get(), rot: U.rot.get(), offU: U.offU.get(), offV: U.offV.get(), testMin: U.testMin.get(), testMax: U.testMax.get(), testVariant: U.testVariant.get(),
+    positionMode: isPosition(), cardW:U.cardW.get(), cardH:U.cardH.get(), cardThickness:U.cardThickness.get(), cardOffX:U.cardOffX.get(), cardOffY:U.cardOffY.get(),
+    mirror: U.mirror.get(), clip: isPosition() || U.clip.get(),
     outlineFills: true, drawStrokes: true, hatch: !isCut() && st === 1, contour: !isCut() && st === 2,
     cut: isCut(), knife: U.knife.get(), cornerAng: U.cornerAng.get(), overcut: U.overcut.get(),
     cross: U.cross.get(), grey: true,
@@ -2266,7 +2389,9 @@ function readMachine() {
   return {
     zUp: U.zUp.get(), zDown: U.zDown.get(), fDraw: U.fDraw.get(), fTravel: U.fTravel.get(),
     fZ: U.fZ.get(), fLand: U.fLand.get(), accel: U.accel.get(),
-    bedX: U.bedX.get(), bedY: U.bedY.get(), yMin: U.yMin.get(), yOffset: U.yOffset.get(), home: U.home.get(), pause: U.pause.get(), cut: isCut()
+    bedX: U.bedX.get(), bedY: U.bedY.get(), yMin: U.yMin.get(), yOffset: U.yOffset.get(), home: U.home.get(), pause: !isPosition() && U.pause.get(), cut: isCut(), positionMode: isPosition(),
+    cardW:U.cardW.get(), cardH:U.cardH.get(), cardThickness:U.cardThickness.get(), cardOffX:U.cardOffX.get(), cardOffY:U.cardOffY.get(),
+    paperX:U.px.get(), paperY:U.py.get(), paperW:U.paperW.get(), paperH:U.paperH.get(), margin:U.margin.get()
   };
 }
 
@@ -2285,6 +2410,8 @@ function syncPreview() {
   prev.bedX = U.bedX.get(); prev.bedY = U.bedY.get(); prev.yMin = U.yMin.get(); prev.yOffset = U.yOffset.get();
   prev.paperX = U.px.get(); prev.paperY = U.py.get(); prev.paperW = U.paperW.get(); prev.paperH = U.paperH.get();
   prev.margin = U.margin.get();
+  prev.cardRect = null;
+  if (isPosition()) { try { prev.cardRect = Engine.cardBounds(readParams()); } catch(e) {} }
   prev.draw();
 }
 function updateShift() {
@@ -2336,8 +2463,19 @@ function customProfile() {
 }
 
 // ------------------------------------------------------------------ Design laden
+function selectA5Landscape(margin) {
+  U.preset.set(3); U.paperW.set(210); U.paperH.set(148); U.margin.set(margin);
+  // Bereits passende Papierlage behalten, andernfalls auf dem erreichbaren Bett ausrichten.
+  var range = Engine.reachableY(readMachine());
+  U.px.set(clamp(U.px.get(), 0, Math.max(0, U.bedX.get() - 210)));
+  if (range.max - range.min >= 148)
+    U.py.set(clamp(U.py.get(), range.min, range.max - 148));
+}
 function loadTestPattern() {
-  if (isCut()) return;
+  if (isCut() || isPosition()) return;
+  updating = true;
+  selectA5Landscape(10);
+  updating = false;
   design = {testPattern:true};
   designName = "Schraffur_Testmuster";
   result = null; resultParams = null;
@@ -2345,7 +2483,7 @@ function loadTestPattern() {
   prev.setResult(null, null);
   prev.setMessage("");
   updateSimUi();
-  U.lblSvg.textContent = "Testmuster geladen: 25 beschriftete Schraffurfelder.";
+  U.lblSvg.textContent = "Testmuster geladen: 10 Abstände × 10 Winkel.";
   refreshDesignUi();
   paramChanged();
   clearTimeout(computeTimer); computeTimer = null;
@@ -2401,11 +2539,15 @@ function centerDesign() {
 }
 function fitDesign() {
   if (!design || design.testPattern) return;
-  var mg = U.margin.get();
-  var pw = U.paperW.get() - 2 * mg, ph = U.paperH.get() - 2 * mg;
-  if (pw < 1) pw = U.paperW.get();
-  if (ph < 1) ph = U.paperH.get();
-  var paperCenterY = U.py.get() + U.paperH.get() / 2;
+  var p = readParams();
+  if (isPosition()) {
+    try { p = Engine.cardParams(p); } catch(e) { startCompute(); return; }
+  }
+  var mg = p.margin;
+  var pw = p.paperW - 2 * mg, ph = p.paperH - 2 * mg;
+  if (pw < 1) pw = p.paperW;
+  if (ph < 1) ph = p.paperH;
+  var paperCenterY = p.paperY + p.paperH / 2;
   var range = Engine.reachableY(readMachine());
   var lowY = Math.max(range.min, paperCenterY - ph / 2);
   var highY = Math.min(range.max, paperCenterY + ph / 2);
@@ -2487,16 +2629,26 @@ function updateInfo() {
   if (design && design.testPattern) {
     try {
       var values = Engine.testSpacings(readParams());
-      U.testLegend.textContent = "Spalten: " + values.map(function (v) { return fmt(v, 2); }).join(" · ") +
-        " mm\nZeilen: 0°, 45°, 90°, 0° + 90°, 45° + 135°. Plus = Kreuzschraffur. " +
-        "0° = waagerecht, 90° = senkrecht. Kleinere Abstände sind dichter. Die Werte werden mitgezeichnet. Geschwindigkeit und Z-Höhen bleiben für alle Felder gleich.";
-      Engine.testPatternBounds(readParams());
+      var tb = Engine.testPatternBounds(readParams()), variant = U.testVariant.get();
+      U.testLegend.textContent = "Abstände: " + values.map(function (v) { return fmt(v, 2); }).join(" · ") +
+        " mm\nWinkel: 0° bis 45° in 5°-Schritten. " +
+        (variant===0 ? (tb.splitX ? "Je Paar: links einfach, rechts Kreuz." : "Je Paar: oben einfach, unten Kreuz.") + " 200 Felder." :
+          (variant===1 ? "100 einfache Schraffurfelder." : "100 Kreuzschraffurfelder.")) +
+        " Alle Werte werden mitgezeichnet. Geschwindigkeit und Z-Höhen bleiben gleich.";
     } catch (e) {
       U.testLegend.textContent = e.message;
       warn.push(e.message);
     }
   }
   var machine = readMachine(), range = Engine.reachableY(machine);
+  if (isPosition()) {
+    try {
+      var card = Engine.cardBounds(readParams());
+      Engine.cardParams(readParams());
+      U.cardInfo.textContent = "Karte links unten: X " + fmt(card.x,1) + " / Y " + fmt(card.y,1) +
+        " mm. Blau: Positionierrechteck. Z-Korrektur beim Motiv: +" + fmt(U.cardThickness.get(),2) + " mm.";
+    } catch (e) { U.cardInfo.textContent = e.message; warn.push(e.message); }
+  }
   if (!Engine.validYLimit(machine)) {
     U.yRange.textContent = "Kein gültiger erreichbarer Papier-Y-Bereich.";
     warn.push("Maschinen-Y-Untergrenze oder Spitzenversatz ungültig.");
@@ -2508,7 +2660,7 @@ function updateInfo() {
   if (U.zUp.get() <= U.zDown.get()) warn.push("„Z " + toolWord() + " oben“ muss größer sein als „Z " + toolWord() + " unten“.");
   if (U.px.get() < 0 || U.py.get() < 0 || U.px.get() + U.paperW.get() > U.bedX.get() + 0.01 || U.py.get() + U.paperH.get() > U.bedY.get() + 0.01)
     warn.push("Das Papier ragt über das Druckbett hinaus (rote Papierkante).");
-  if (!design) U.lblInfo.textContent = "Noch kein Design geladen.";
+  if (!design) U.lblInfo.textContent = isPosition() ? "Werkstück positioniert. Bitte Motiv (SVG) laden." : "Noch kein Design geladen.";
   else if (!result) U.lblInfo.textContent = "Berechne …";
   else {
     if (isCut())
@@ -2519,6 +2671,7 @@ function updateInfo() {
     U.lblInfo.textContent = result.paths.length + " Linien (" + result.outlinePaths + " Konturen, " + result.hatchLines + " Füllung)\n" +
       "Zeichenweg " + fmt(result.drawLen / 1000.0, 2) + " m · Leerfahrten " + fmt(result.travelLen / 1000.0, 2) + " m · " + result.liftCount + " Mal Absetzen\n" +
       "Dauer mindestens ca. " + dur(result.seconds) + " (real etwas länger)";
+    if (result.workpiece && result.workpiece.motifPaths.length === 0) warn.push("Kein Motiv innerhalb des Werkstückrands; Export gesperrt.");
     if (result.paths.length === 0) warn.push(isCut() ? "Es wurden keine Schnitte erzeugt. Das Design liegt außerhalb des Papiers oder enthält keine Konturen." : "Es wurden keine Linien erzeugt. Zeichenstil prüfen oder Design liegt außerhalb des Papiers.");
     if (result.outsideYLimit) warn.push("Fahrbahn außerhalb des erreichbaren Papier-Y-Bereichs: Export gesperrt. Design verschieben oder verkleinern.");
     if (result.outsideBed) warn.push("Teile der Zeichnung liegen außerhalb des Druckbetts.");
@@ -2563,6 +2716,9 @@ function saveGcode() {
       "Export gesperrt: Die Spitze muss vollständig im erreichbaren Papier-Y-Bereich " + fmt(range.min, 2) + " bis " + fmt(range.max, 2) + " mm liegen. Bitte Design oder Einstellungen korrigieren." :
       "Export gesperrt: Maschinen-Y-Untergrenze und Spitzenversatz ergeben keinen gültigen Papier-Y-Bereich.");
   }
+  if (m.positionMode) {
+    try { Engine.validateWorkpiece(m,res.workpiece); } catch(e) { return info("Positionierplotten",e.message); }
+  }
   if (m.home && !m.pause && !Engine.validPauseZ(m))
     return info("Montagepause", "Die Montagehöhe (Z oben + 50 mm) muss bei maximal Z256 mm liegen. Bitte Z-Höhen prüfen.");
   return checkZ(m).then(function (ok) {
@@ -2571,6 +2727,7 @@ function saveGcode() {
       "Bitte die beiden Z-Höhen bestätigen:\n\n" +
       "Z " + toolWord() + " oben:   " + fmt(m.zUp, 2) + " mm   (" + toolWord() + " abgehoben, Leerfahrten)\n" +
       "Z " + toolWord() + " unten:  " + fmt(m.zDown, 2) + " mm   (" + (isCut() ? "Klinge schneidet das Material" : "Stift berührt das Papier") + ")\n\n" +
+      (m.positionMode ? "Postkartendicke: " + fmt(m.cardThickness,2) + " mm. Motiv-Z oben/unten: " + fmt(m.zUp+m.cardThickness,2) + " / " + fmt(m.zDown+m.cardThickness,2) + " mm.\n\n" : "") +
       "Sind beide Werte korrekt?", true).then(function (ok2) {
       if (!ok2) return;
       var pre = isCut() ? ask("Schneiden – Sicherheitsprüfung",
@@ -2603,14 +2760,16 @@ function saveGcode() {
   });
 }
 function writeFiles(res, m) {
-  var name = designName + (isCut() ? "_Schnitt" : "");
-  var text = Engine.gcodeWrite(res.paths, m, name, VERSION);
+  var name = designName + (isCut() ? "_Schnitt" : (m.positionMode ? "_Positionierplotten" : ""));
+  var text;
+  try { text = Engine.gcodeWrite(res.paths, m, name, VERSION, res.workpiece); } catch(e) { return info("Stiftplotter",e.message); }
   var homing = (m.home && m.pause) ? Engine.gcodeHoming(m, name, VERSION) : null;
   if (homing === null) {
     download(name + ".gcode", text);
     setStatus("G-Code erstellt: " + name + ".gcode");
     info("Stiftplotter", "G-Code erstellt:\n" + name + ".gcode\n\n" +
       (m.home && !m.pause ? "Montagepause enthalten. Auftrag ohne " + holder() + " starten, in der Pause montieren und manuell fortsetzen.\n\n" : "") +
+      (m.positionMode ? "Nach dem Positionierumriss erneut Pause: Karte innerhalb des Rechtecks fixieren, dann manuell fortsetzen.\n\n" : "") +
       "Der Browser legt die Datei in deinem Download-Ordner ab.");
     return;
   }
@@ -2767,9 +2926,14 @@ Preview.prototype.draw = function () {
   c.fillStyle = "#ffffff"; c.fillRect(X(this.paperX), Y(this.paperY + this.paperH), this.paperW * s, this.paperH * s);
   c.strokeStyle = inside ? "#888" : "#d02020"; c.lineWidth = inside ? 1 : 2;
   c.strokeRect(X(this.paperX), Y(this.paperY + this.paperH), this.paperW * s, this.paperH * s);
-  if (this.margin > 0 && this.paperW > 2 * this.margin && this.paperH > 2 * this.margin) {
+  var card = this.cardRect, mp = card || {x:this.paperX,y:this.paperY,w:this.paperW,h:this.paperH};
+  if (card) {
+    c.fillStyle = "#e8f1ff"; c.fillRect(X(card.x),Y(card.y+card.h),card.w*s,card.h*s);
+    c.strokeStyle = "#3b6fd4"; c.lineWidth = 2; c.strokeRect(X(card.x),Y(card.y+card.h),card.w*s,card.h*s);
+  }
+  if (this.margin > 0 && mp.w > 2 * this.margin && mp.h > 2 * this.margin) {
     c.setLineDash([4, 4]); c.strokeStyle = "#aaa"; c.lineWidth = 1;
-    c.strokeRect(X(this.paperX + this.margin), Y(this.paperY + this.paperH - this.margin), (this.paperW - 2 * this.margin) * s, (this.paperH - 2 * this.margin) * s);
+    c.strokeRect(X(mp.x + this.margin), Y(mp.y + mp.h - this.margin), (mp.w - 2 * this.margin) * s, (mp.h - 2 * this.margin) * s);
     c.setLineDash([]);
   }
   // Nicht erreichbare Bereiche der Spitze auf dem realen Papier anzeigen.
@@ -2812,7 +2976,7 @@ Preview.prototype.draw = function () {
       }
     } else {
       c.beginPath();
-      for (var a = 0; a < this.paths.length; a++) {
+      for (var a = card && result && result.workpiece ? 1 : 0; a < this.paths.length; a++) {
         var p = this.paths[a]; c.moveTo(p[0].x, p[0].y);
         for (var b = 1; b < p.length; b++) c.lineTo(p[b].x, p[b].y);
       }
@@ -2828,7 +2992,7 @@ Preview.prototype.draw = function () {
   }
   if (this.msg || !design) {
     c.fillStyle = "#666"; c.font = "15px sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
-    c.fillText(this.msg || "SVG-Datei laden oder hierher ziehen", W / 2, H / 2);
+    c.fillText(this.msg || "SVG-Datei oder Testmuster laden", W / 2, H / 2);
   }
 };
 
@@ -2887,7 +3051,7 @@ function simScrub() {
 function init() {
   buildUi();
   prev = new Preview($("cv"));
-  U.modeLabel = h("button", { type: "button", cls: "modebtn", text: "Modus: Zeichnen", title: "Zwischen Zeichnen und Schneiden wechseln", on: { click: function () { chooseMode(true).then(function (m) { if (m && m !== mode) applyMode(m); }); } } });
+  U.modeLabel = h("button", { type: "button", cls: "modebtn", text: "Modus: Zeichnen", title: "Zwischen Zeichnen, Schneiden und Positionierplotten wechseln", on: { click: function () { chooseMode(true).then(function (m) { if (m && m !== mode) applyMode(m); }); } } });
   document.querySelector("header.top").appendChild(U.modeLabel);
   loadSettings();
   updateStyleEnabled();

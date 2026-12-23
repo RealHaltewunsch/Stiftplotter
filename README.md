@@ -41,9 +41,20 @@ Am Drucker fortsetzen (bei zwei Dateien stattdessen Teil 2 starten) und **neben 
 
 ## Schraffur-Testmuster (nur Zeichnen)
 
-Anstelle einer SVG-Datei kann über **Testmuster laden** ein beschriftetes Raster mit 25 Quadraten erzeugt werden. Der Generator variiert fünf Linienabstände zwischen dem eingestellten Minimum und Maximum (standardmäßig 0,30 / 0,60 / 0,90 / 1,20 / 1,50 mm) sowie fünf Schraffurvarianten (0°, 45°, 90°, 0° + 90° und 45° + 135°). Das Plus bedeutet Kreuzschraffur. Die Beschriftungen sind echte einlinige Stiftpfade; sie werden auf das Papier gezeichnet und erscheinen in der Vorschau.
+Anstelle einer SVG-Datei kann über **Testmuster laden** ein beschriftetes Raster erzeugt werden. Der Knopf stellt automatisch A5 quer (210 × 148 mm) mit 10 mm Rand ein. Zehn Linienabstände zwischen dem eingestellten Minimum und Maximum und zehn Winkel von 0° bis 45° in 5°-Schritten ergeben 100 Kombinationen. Optional einfache Schraffur, Kreuzschraffur oder beide nebeneinander bzw. übereinander im Vergleich (200 Felder). Die Beschriftungen sind echte einlinige Stiftpfade. Die Matrix füllt den erreichbaren Bereich innerhalb des Rands, unabhängig vom Seitenverhältnis. Die tatsächlichen Linienabstände bleiben in Millimetern erhalten. Z-Höhen und Geschwindigkeiten sind für alle Felder gleich.
 
-Das Muster wird automatisch in der erreichbaren Papierfläche innerhalb des Rands zentriert. Die Linienabstände bleiben in realen Millimetern; die Feldgröße passt sich dem verfügbaren Platz an. Mindestens 72 × 75 mm erreichbare Fläche innerhalb des Rands sind nötig. Z-Höhen und Geschwindigkeiten sind für alle Felder gleich. G-Code wie gewohnt mit der gewählten Homing-Option speichern. Danach anhand des gezeichneten Musters die bevorzugte Kombination für ein SVG-Design einstellen.
+## Positionierplotten (Werkstück/Postkarte)
+
+Im Modus **Positionierplotten** dient ein A5-Träger (Standard quer) als Positionierhilfe. Der Nutzer gibt Werkstückbreite, -höhe, Dicke (Standard 0,30 mm) und gegebenenfalls den Versatz des Werkstücks gegenüber der Mitte des erreichbaren Trägers an. Das Motiv wird auf dem Werkstück positioniert und auf dessen Zeichenrand beschnitten. Die Vorschau zeigt den Umriss blau und das Motiv schwarz.
+
+Der einzelne G-Code-Auftrag führt nacheinander aus:
+1. Homing ohne Stifthalter und Montagepause (wenn Homing aktiviert).
+2. Umriss in Originalgröße auf den Träger zeichnen.
+3. Bett absenken, Werkstückpause.
+4. Postkarte im Stillstand einlegen, innerhalb des Rechtecks fixieren, manuell fortsetzen.
+5. Motiv mit automatisch erhöhten Z-Höhen (Z oben/unten + Postkartendicke) zeichnen.
+
+Es erfolgt kein erneutes Homing und keine Ursprungsverschiebung. Die Z-Werte beziehen sich auf das Trägerpapier. Die Pause mit bereits montiertem Stifthalter und die tatsächliche Kartenstärke vor dem Zeichnen praktisch prüfen. Hände vor dem Fortsetzen aus dem Druckraum nehmen.
 
 ---
 
