@@ -80,3 +80,92 @@ test('short line setting preserves fine artwork formerly discarded by the half-m
   const fine=E.build(d,{...p,rasterMinLen:.1,rasterAngle:0}), coarse=E.build(d,{...p,rasterMinLen:.5,rasterAngle:0});
   assert.ok(fine.paths.length>0);assert.equal(coarse.paths.length,0);
 });
+
+test('one grey level at 255 is valid: pure white stays blank, explicit hatch uses minimum spacing',()=>{
+  const d=img(60,40,()=>254),par={...p,rasterThreshold:255,rasterLevels:1,rasterMethod:1};
+  const result=E.build(d,par),ys=result.paths.map(l=>l[0].y).sort((a,b)=>a-b);
+  assert.ok(result.paths.length>10);for(let i=1;i<ys.length;i++)near(ys[i]-ys[i-1],.3);
+  assert.equal(E.build(img(60,40,255),par).paths.length,0);
+  assert.equal(E.build(img(60,40,()=>[0,0,0,0]),par).paths.length,0);
+  assert.ok(E.rasterUsesCenterline({...par,rasterMethod:0}));
+});
+test('thick and hairline strokes trace as continuous paths instead of hundreds of crosswise hatches',()=>{
+  const d=img(400,200,(x,y)=>x>=30&&x<370&&Math.abs(y-80)<=2 || x===200&&y>=81&&y<170?0:255);
+  const par={...p,rasterLevels:1,rasterThreshold:255,rasterMethod:0,rasterAngle:45};
+  const r=E.build(d,par),h=E.build(d,{...par,rasterMethod:1});
+  assert.ok(r.paths.length<=5);assert.ok(r.paths.some(l=>E.length(l)>30));
+  assert.ok(h.paths.length>r.paths.length*10);assert.ok(r.outlinePaths>0);assert.equal(r.hatchLines,0);
+  assert.ok(r.paths.flat().every(q=>q.x>=90&&q.x<=160));
+  const g=E.gcodeWrite(r.paths,par,'line art','3.7');assert.match(g,/^M400 U1/m);assert.match(g,/^M73 P100 R0/m);
+});
+test('closed rings stay closed, disjoint strokes remain disjoint, tiny filled dots survive',()=>{
+  const d=img(400,200,(x,y)=>{const a=Math.hypot(x-100,y-100);return Math.abs(a-45)<2 || (x>=280&&x<282&&y>=100&&y<102)?0:255;});
+  const r=E.build(d,{...p,rasterMethod:2,rasterThreshold:255});
+  assert.ok(r.paths.some(l=>l.length>8&&E.dist(l[0],l.at(-1))<1e-8));
+  assert.ok(r.paths.some(l=>l.every(q=>q.x>140)&&E.length(l)<.3));
+  assert.ok(r.paths.every(l=>l.every(q=>q.x<126)||l.every(q=>q.x>140)));
+});
+test('centerline uses normal paper transforms and limits, including workpiece mode',()=>{
+  const d=img(400,200,(x,y)=>x===70&&y>20&&y<180?0:255),par={...p,rasterMethod:2,rasterThreshold:255};
+  const a=E.build(d,par),b=E.build(d,{...par,mirror:true});
+  assert.equal(a.paths.length,1);assert.equal(b.paths.length,1);
+  near(a.paths[0][0].x+b.paths[0][0].x,250);
+  const outside=E.build(d,{...par,clip:false,offV:-90});assert.ok(outside.outsideYLimit);
+  assert.throws(()=>E.gcodeWrite(outside.paths,par,'bad','3.7'),/Y-Grenzen/);
+  const card={...par,positionMode:true,cardW:148,cardH:105,cardThickness:.3,cardOffX:0,cardOffY:0};
+  const r=E.build(d,card);assert.ok(r.workpiece.motifPaths.length>0);
+});
+
+test('combined raster mode follows a fine stroke and hatches a thick stroke and a black block',()=>{
+  const d=img(400,200,(x,y)=>x>=20&&x<160&&(y===30||Math.abs(y-70)<=2)||x>=250&&x<320&&y>=120&&y<170?0:255);
+  const par={...p,rasterMethod:3,rasterLevels:1,rasterThreshold:255,rasterPenWidth:.4};
+  const r=E.build(d,par),lines=r.paths.slice(0,r.outlinePaths),fills=r.paths.slice(r.outlinePaths);
+  assert.ok(lines.some(l=>E.length(l)>25&&l.every(q=>q.y>87&&q.y<89)));
+  assert.ok(fills.length>10);assert.equal(r.hatchLines,fills.length);
+  // No crosswise hatches on the hairline, and both wider components are covered.
+  assert.ok(fills.every(l=>l.every(q=>q.y<85)));
+  assert.ok(fills.some(l=>l.every(q=>q.x<120&&q.y>79&&q.y<81)));
+  assert.ok(fills.some(l=>l.every(q=>q.x>134&&q.y<72)));
+  assert.ok(r.seconds>0);
+  const g=E.gcodeWrite(r.paths,par,'Combined','3.8');assert.match(g,/^M73 P100 R0/m);
+  assert.ok([...g.matchAll(/^G1 .*?\bY([\d.]+)/gm)].every(x=>Number(x[1])>=40&&Number(x[1])<=256));
+});
+test('combined thickness classification depends on physical placement and pen width, not pixel width alone',()=>{
+  const d=img(200,100,(x,y)=>x>=20&&x<=180&&Math.abs(y-50)<=1?0:255);
+  const par={...p,rasterMethod:3,rasterLevels:1,rasterThreshold:255,rasterPenWidth:.4,rasterMin:.1};
+  const small=E.build(d,{...par,width:20}),large=E.build(d,{...par,width:60});
+  assert.equal(small.hatchLines,0);assert.ok(small.outlinePaths>0);
+  assert.ok(large.hatchLines>0);
+  const wider=E.build(d,{...par,width:60,rasterPenWidth:1.2});assert.equal(wider.hatchLines,0);assert.ok(wider.outlinePaths>0);
+});
+test('combined handles an entirely black image without thinning the full filled area and preserves white holes',()=>{
+  const par={...p,rasterMethod:3,rasterLevels:1,rasterThreshold:255};
+  const solid=E.build(img(400,200,0),par);assert.ok(solid.hatchLines>100);assert.ok(solid.drawLen>7000);
+  const d=img(400,200,(x,y)=>x>50&&x<350&&y>35&&y<165&&!(x>170&&x<230&&y>75&&y<125)?0:255);
+  const r=E.build(d,par);
+  // The white interior should not acquire hatch segments or middle lines.
+  for(const path of r.paths)for(let i=1;i<path.length;i++)for(let t=0;t<=1;t+=.1){
+    const x=path[i-1].x+(path[i].x-path[i-1].x)*t,y=path[i-1].y+(path[i].y-path[i-1].y)*t;
+    assert.ok(!(x>120&&x<130&&y>70&&y<78));
+  }
+  assert.equal(E.build(img(400,200,255),par).paths.length,0);
+});
+test('combined mode retains paper clipping and card mode and only hatches broad areas in both directions',()=>{
+  const d=img(400,200,(x,y)=>x>=20&&x<150&&y===30||x>=250&&x<350&&y>=90&&y<150?0:255);
+  const par={...p,rasterMethod:3,rasterLevels:1,rasterThreshold:255,rasterAngle:45,rasterCross:true};
+  const r=E.build(d,par);assert.ok(r.outlinePaths>0);assert.ok(r.hatchLines>0);
+  const fill=r.paths.slice(r.outlinePaths);
+  assert.ok(fill.some(l=>(l[1].x-l[0].x)*(l[1].y-l[0].y)<0));assert.ok(fill.every(l=>l.every(q=>q.x>134)));
+  const clipped=E.build(d,{...par,width:260});assert.ok(clipped.paths.flat().every(q=>q.x>=30-1e-8&&q.x<=220+1e-8&&q.y>=10-1e-8&&q.y<=138+1e-8));
+  const card={...par,positionMode:true,cardW:148,cardH:105,cardThickness:.3,cardOffX:0,cardOffY:0};
+  const work=E.build(d,card);assert.ok(work.workpiece.motifPaths.length>0);
+  assert.equal((E.gcodeWrite(work.paths,card,'combined card','3.8',work.workpiece).match(/^M400 U1/gm)||[]).length,2);
+});
+
+test('nearby hairline stays separate from a broad component across a white gap',()=>{
+  const d=img(400,200,(x,y)=>x>20&&x<360&&(y===23||y>=25&&y<=36)?0:255);
+  const par={...p,rasterMethod:3,rasterLevels:1,rasterThreshold:255,rasterPenWidth:.4};
+  const r=E.build(d,par),lines=r.paths.slice(0,r.outlinePaths),fills=r.paths.slice(r.outlinePaths);
+  assert.ok(lines.some(l=>E.length(l)>60&&l.every(q=>q.y>89.2)));
+  assert.ok(fills.length>0&&fills.every(l=>l.every(q=>q.y<89.1)));
+});

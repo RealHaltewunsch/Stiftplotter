@@ -75,7 +75,7 @@ test('changing the comparison selector immediately rebuilds the selected pattern
     var U = {testVariant:{get:()=>variant}}, variant = 0, updating = false, design = pattern;
     var computeTimer = 42, cleared = [], saved = 0, builds = 0, result;
     function saveSoon() { saved++; }
-    function syncPreview() {} function updateHeightLabel() {} function updateShift() {} function updateInfo() {}
+    function syncPreview() {} function updateHeightLabel() {} function updateShift() {} function updateInfo() {} function updateRasterControls() {}
     function clearTimeout(id) { cleared.push(id); }
     function setTimeout() { throw new Error('Expected immediate recomputation'); }
     function startCompute() { builds++; result = E.build(design,{...p,testVariant:U.testVariant.get()}); }
