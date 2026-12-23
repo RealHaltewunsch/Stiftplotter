@@ -1932,7 +1932,7 @@ var SvgLoader = (function () {
 (function () {
 "use strict";
 
-var VERSION = "3.2";
+var VERSION = "3.2.1";
 var TEXTS = JSON.parse(document.getElementById("texts").textContent);
 var TIPS = TEXTS.tips, GUIDE = TEXTS.guide;
 var ENGINE_SRC = document.getElementById("engine-src").textContent;
@@ -2143,6 +2143,7 @@ function buildUi() {
   var testRange = rowNum2(U.gTest, "Linienabstand min. – max. [mm]", "testmin", "testmax", "testpattern", 0.1, 5, 2, 0.1, 0.3, 1.5);
   U.testMin = testRange[0]; U.testMax = testRange[1];
   U.testVariant = rowSel(U.gTest, "Vergleich", "testvariant", "testpattern", ["Einfach und Kreuz (Paar)", "Nur einfache Schraffur", "Nur Kreuzschraffur"], 0);
+  U.testVariant.onchange = function () { paramChanged(true); };
   U.testLegend = h("div", { cls: "infotxt" });
   U.gTest.appendChild(U.testLegend);
   U.gTest.style.display = "none";
@@ -2395,7 +2396,7 @@ function readMachine() {
   };
 }
 
-function paramChanged() {
+function paramChanged(immediate) {
   if (updating) return;
   saveSoon();
   syncPreview();
@@ -2404,7 +2405,9 @@ function paramChanged() {
   updateInfo();
   if (!design) return;
   clearTimeout(computeTimer);
-  computeTimer = setTimeout(function () { computeTimer = null; startCompute(); }, 250);
+  computeTimer = null;
+  if (immediate === true) startCompute();
+  else computeTimer = setTimeout(function () { computeTimer = null; startCompute(); }, 250);
 }
 function syncPreview() {
   prev.bedX = U.bedX.get(); prev.bedY = U.bedY.get(); prev.yMin = U.yMin.get(); prev.yOffset = U.yOffset.get();

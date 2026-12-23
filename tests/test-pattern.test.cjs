@@ -67,3 +67,30 @@ test('custom range, optional single or cross matrices, invalid parameters', () =
   assert.throws(()=>E.build(pattern,{...p,paperW:60}),/Papierfläche/);
   assert.throws(()=>E.build(pattern,{...p,cut:true}),/Stiftmodus/);
 });
+
+test('changing the comparison selector immediately rebuilds the selected pattern, without reloading the paper preset', () => {
+  const handler = html.match(/U\.testVariant\.onchange = [^\n]+;/)[0];
+  const paramChanged = html.match(/function paramChanged\(immediate\) \{[\s\S]*?\n\}/)[0];
+  const ui = new Function('E','p','pattern', `
+    var U = {testVariant:{get:()=>variant}}, variant = 0, updating = false, design = pattern;
+    var computeTimer = 42, cleared = [], saved = 0, builds = 0, result;
+    function saveSoon() { saved++; }
+    function syncPreview() {} function updateHeightLabel() {} function updateShift() {} function updateInfo() {}
+    function clearTimeout(id) { cleared.push(id); }
+    function setTimeout() { throw new Error('Expected immediate recomputation'); }
+    function startCompute() { builds++; result = E.build(design,{...p,testVariant:U.testVariant.get()}); }
+    ${paramChanged}
+    ${handler}
+    return {change(v) { variant=v; U.testVariant.onchange(); return {result, builds, saved, computeTimer, cleared:[...cleared]}; }};
+  `)(E,p,pattern);
+  for (const [i,variant] of [1,2,0].entries()) {
+    const state=ui.change(variant);
+    assert.equal(state.builds,i+1);
+    assert.equal(state.saved,i+1);
+    assert.equal(state.computeTimer,null);
+    assert.equal(state.result.testCells.length,variant===0?200:100);
+    if (variant!==0) assert.ok(state.result.testCells.every(c=>c.cross===(variant===2)));
+    assert.deepEqual([state.result.testBounds.width,state.result.testBounds.height],[190,128]);
+    assert.equal(state.cleared[0],42);
+  }
+});
