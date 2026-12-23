@@ -169,3 +169,59 @@ test('nearby hairline stays separate from a broad component across a white gap',
   assert.ok(lines.some(l=>E.length(l)>60&&l.every(q=>q.y>89.2)));
   assert.ok(fills.length>0&&fills.every(l=>l.every(q=>q.y<89.1)));
 });
+
+test('ink drawing follows curved and branching strokes; wide ink has continuous offset contours instead of scanline dashes',()=>{
+  const d=img(420,240,(x,y)=>{
+    const stem=Math.abs(x-(180+45*Math.sin(y/38)));
+    const branches=y>30&&y<180&&Math.abs(y-(60+Math.abs(x-170)*.65))<2;
+    const broad=x>300&&x<365&&y>65&&y<165;
+    return (y>12&&y<222&&stem<2)||branches||broad?12:245;
+  });
+  const par={...p,rasterMethod:4,rasterContrast:45,rasterThreshold:240,rasterPenWidth:.3,rasterMin:.3};
+  const r=E.build(d,par),fill=r.paths.slice(r.outlinePaths);
+  assert.ok(r.outlinePaths>0);assert.ok(fill.length>0);
+  assert.ok(r.paths.slice(0,r.outlinePaths).some(l=>l.length>8&&E.length(l)>8));
+  assert.ok(fill.some(l=>l.length>=5&&E.dist(l[0],l.at(-1))<1e-8));
+  assert.ok(fill.every(l=>l.length>=3));
+  const h=E.build(d,{...par,rasterMethod:1});
+  assert.ok(r.liftCount<h.liftCount,`${r.liftCount} vs ${h.liftCount}`);
+  assert.ok(E.gcodeWrite(r.paths,par,'Ink','3.9').includes('M73 P100 R0'));
+});
+test('ink background filter removes paper texture and retains connected pale ink, can be disabled',()=>{
+  const grain=(x,y)=>205+(x*13+y*7+(x*y)%19)%40;
+  const blank=img(360,220,grain),par={...p,rasterMethod:4,rasterContrast:45,rasterThreshold:240};
+  assert.equal(E.build(blank,par).paths.length,0);
+  assert.ok(E.build(blank,{...par,rasterContrast:0}).paths.length>0);
+  const ink=img(360,220,(x,y)=>x>80&&x<280&&Math.abs(y-80)<2?20:x>=280&&x<315&&y===80?185:grain(x,y));
+  const r=E.build(ink,par);
+  assert.ok(r.outlinePaths>0);
+  assert.ok(r.paths.flat().every(q=>q.y>79&&q.y<85));
+  assert.ok(r.paths.flat().some(q=>q.x>154),'pale connected ending remains');
+});
+test('crop preserves the original pixels and fits only the ink rather than the blank image border',()=>{
+  const d=img(879,1200,(x,y)=>x>=320&&x<570&&y>=400&&y<830&&((x===320||x===569)||y===400||y===829)?15:240);
+  const par={...p,rasterMethod:4,rasterContrast:45,rasterThreshold:250};
+  const cropped=E.rasterCrop(d,par);
+  assert.equal(d.w,879);assert.equal(d.h,1200);
+  assert.equal(cropped.w,254);assert.equal(cropped.h,434);
+  assert.equal(cropped.pixels[2*cropped.w+2],15);
+  const r=E.build(cropped,{...par,width:60});
+  assert.ok(r.paths.length>0);
+  const xs=r.paths.flat().map(q=>q.x);
+  assert.ok(Math.max(...xs)-Math.min(...xs)>58);
+  assert.equal(E.rasterCrop(img(50,60,255),par),null);
+});
+test('new ink mode preserves holes, placement, clipping and G-code limits',()=>{
+  const d=img(400,200,(x,y)=>Math.abs(Math.hypot(x-200,y-100)-60)<15?0:255);
+  const par={...p,rasterMethod:4,rasterThreshold:255,rasterPenWidth:.3,rasterContrast:45,rasterMin:.3};
+  const r=E.build(d,par);
+  assert.ok(r.hatchLines>0);
+  for(const path of r.paths)for(let i=1;i<path.length;i++)for(let t=0;t<=1;t+=.1){
+    const x=path[i-1].x+(path[i].x-path[i-1].x)*t,y=path[i-1].y+(path[i].y-path[i-1].y)*t;
+    assert.ok(Math.hypot(x-125,y-74)>8);
+  }
+  const clipped=E.build(d,{...par,width:260,rot:45});
+  assert.ok(clipped.paths.flat().every(q=>q.x>=30-1e-8&&q.x<=220+1e-8&&q.y>=10-1e-8&&q.y<=138+1e-8));
+  const illegal=E.build(d,{...par,clip:false,offV:-90});assert.ok(illegal.outsideYLimit);
+  assert.throws(()=>E.gcodeWrite(illegal.paths,par,'bad','3.9'),/Y-Grenzen/);
+});
