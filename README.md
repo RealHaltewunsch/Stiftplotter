@@ -74,6 +74,8 @@ Unter **Erzeugen / Speichern → Dateiformat** kann alternativ zum normalen `.gc
 2. Die 3D-Ansicht bleibt mangels Extrusion leer. Die normale Plotter-Vorschau bleibt die Kontrolle der Zeichenwege.
 3. Zunächst nur an den Druckerspeicher senden, nicht unbeaufsichtigt starten. Zusätzliche automatische Kalibrierungen deaktivieren. Den Ablauf zuerst vollständig ohne Stifthalter testen und dabei am Drucker bleiben.
 
+Seit Version 3.4 enthalten die Zeichen- und Schnittaufträge (auch als rohe `.gcode`) die geschätzte Gesamtzeit im G-Code-Kopf und laufende Statusmeldungen `M73 P… R…` (Prozent und Restminuten). Die Gesamtzeit entspricht der Schätzung auf der Webseite und dem `prediction`-Wert im 3MF-Container. Die Zwischenwerte werden nach den bekannten Fahrwegen und Vorschüben verteilt, nach einer manuellen Pause erneut gemeldet und vor Abschluss nicht auf null gesetzt. Homing und Dauer manueller Pausen sind nicht vorhersagbar; die echte Dauer kann abweichen. Die separate reine Homing-Datei enthält keine Zeitschätzung.
+
 Import und aktivierter Druckknopf wurden mit Bambu Studio 2.9.2.65 geprüft. Die tatsächliche Übertragung und Ausführung auf dem X2D per WLAN sind noch nicht praktisch verifiziert. Der normale `.gcode`-Export bleibt verfügbar und voreingestellt.
 
 ## Bed-Mesh / Höhenkorrektur (Recherche)

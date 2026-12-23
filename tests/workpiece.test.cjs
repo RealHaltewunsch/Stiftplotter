@@ -32,6 +32,12 @@ test('one file: homing, montage pause, guide on carrier, second pause, compensat
   const l=g.split('\n'), pauses=l.map((x,i)=>x.startsWith('M400 U1')?i:-1).filter(i=>i>=0);
   const phase1=l.findIndex(x=>x.startsWith('; PHASE 1')),phase2=l.findIndex(x=>x.startsWith('; PHASE 2'));
   assert.equal(pauses.length,2);
+  const reports=l.filter(x=>x.startsWith('M73 '));
+  assert.ok(reports[0].startsWith('M73 P0 R'));
+  assert.equal(reports.at(-1),'M73 P100 R0');
+  for(const pause of pauses) assert.match(l[pause+1],/^M73 P\d+ R\d+$/);
+  assert.ok(Number(l[pauses[1]+1].match(/P(\d+)/)[1])>0);
+
   assert.ok(pauses[0]<phase1&&phase1<pauses[1]&&pauses[1]<phase2);
   assert.match(l.slice(phase1,pauses[1]).join('\n'),/^G1 X51.000 Y61.500 /m);
   assert.match(l.slice(phase1,pauses[1]).join('\n'),/^G1 Z10.000 /m);
