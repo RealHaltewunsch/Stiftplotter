@@ -80,3 +80,38 @@ test('short line setting preserves fine artwork formerly discarded by the half-m
   const fine=E.build(d,{...p,rasterMinLen:.1,rasterAngle:0}), coarse=E.build(d,{...p,rasterMinLen:.5,rasterAngle:0});
   assert.ok(fine.paths.length>0);assert.equal(coarse.paths.length,0);
 });
+
+test('one grey level at 255 is valid: pure white stays blank, explicit hatch uses minimum spacing',()=>{
+  const d=img(60,40,()=>254),par={...p,rasterThreshold:255,rasterLevels:1,rasterMethod:1};
+  const result=E.build(d,par),ys=result.paths.map(l=>l[0].y).sort((a,b)=>a-b);
+  assert.ok(result.paths.length>10);for(let i=1;i<ys.length;i++)near(ys[i]-ys[i-1],.3);
+  assert.equal(E.build(img(60,40,255),par).paths.length,0);
+  assert.equal(E.build(img(60,40,()=>[0,0,0,0]),par).paths.length,0);
+  assert.ok(E.rasterUsesCenterline({...par,rasterMethod:0}));
+});
+test('thick and hairline strokes trace as continuous paths instead of hundreds of crosswise hatches',()=>{
+  const d=img(400,200,(x,y)=>x>=30&&x<370&&Math.abs(y-80)<=2 || x===200&&y>=81&&y<170?0:255);
+  const par={...p,rasterLevels:1,rasterThreshold:255,rasterMethod:0,rasterAngle:45};
+  const r=E.build(d,par),h=E.build(d,{...par,rasterMethod:1});
+  assert.ok(r.paths.length<=5);assert.ok(r.paths.some(l=>E.length(l)>30));
+  assert.ok(h.paths.length>r.paths.length*10);assert.ok(r.outlinePaths>0);assert.equal(r.hatchLines,0);
+  assert.ok(r.paths.flat().every(q=>q.x>=90&&q.x<=160));
+  const g=E.gcodeWrite(r.paths,par,'line art','3.7');assert.match(g,/^M400 U1/m);assert.match(g,/^M73 P100 R0/m);
+});
+test('closed rings stay closed, disjoint strokes remain disjoint, tiny filled dots survive',()=>{
+  const d=img(400,200,(x,y)=>{const a=Math.hypot(x-100,y-100);return Math.abs(a-45)<2 || (x>=280&&x<282&&y>=100&&y<102)?0:255;});
+  const r=E.build(d,{...p,rasterMethod:2,rasterThreshold:255});
+  assert.ok(r.paths.some(l=>l.length>8&&E.dist(l[0],l.at(-1))<1e-8));
+  assert.ok(r.paths.some(l=>l.every(q=>q.x>140)&&E.length(l)<.3));
+  assert.ok(r.paths.every(l=>l.every(q=>q.x<126)||l.every(q=>q.x>140)));
+});
+test('centerline uses normal paper transforms and limits, including workpiece mode',()=>{
+  const d=img(400,200,(x,y)=>x===70&&y>20&&y<180?0:255),par={...p,rasterMethod:2,rasterThreshold:255};
+  const a=E.build(d,par),b=E.build(d,{...par,mirror:true});
+  assert.equal(a.paths.length,1);assert.equal(b.paths.length,1);
+  near(a.paths[0][0].x+b.paths[0][0].x,250);
+  const outside=E.build(d,{...par,clip:false,offV:-90});assert.ok(outside.outsideYLimit);
+  assert.throws(()=>E.gcodeWrite(outside.paths,par,'bad','3.7'),/Y-Grenzen/);
+  const card={...par,positionMode:true,cardW:148,cardH:105,cardThickness:.3,cardOffX:0,cardOffY:0};
+  const r=E.build(d,card);assert.ok(r.workpiece.motifPaths.length>0);
+});

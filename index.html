@@ -721,17 +721,113 @@ var Engine = (function () {
     }
     return {raster:true,w:w,h:h,minX:0,minY:0,maxX:w,maxY:h,pixels:pixels};
   }
+  // Binary raster thinning (Zhang-Suen), followed by an edge-once traversal
+  // of the pixel graph. Actual image strokes become single pen paths, not outlines.
+  function rasterCenterlines(d,p,pl,threshold,minLen) {
+    var stride=d.w+2, size=stride*(d.h+2), mask=new Uint8Array(size), source=new Uint8Array(size);
+    var active=new Int32Array(d.pixels.length), n=0;
+    for(var y=0;y<d.h;y++)for(var x=0;x<d.w;x++)if(d.pixels[y*d.w+x]<threshold) {
+      var i=(y+1)*stride+x+1;mask[i]=source[i]=1;active[n++]=i;
+    }
+    var dirs=[-stride,1-stride,1,1+stride,stride,stride-1,-1,-stride-1], budget=0, changed=true;
+    while(changed && n) {
+      changed=false;
+      for(var phase=0;phase<2;phase++) {
+        var remove=[];
+        budget+=n;
+        if(budget>90000000)throw new Error("Mittellinien für dieses Rasterbild zu aufwendig. Bei großen Vollflächen Schraffur wählen oder das Bild verkleinern.");
+        for(var j=0;j<n;j++) {
+          var q=active[j], a=mask[q+dirs[0]],b=mask[q+dirs[1]],c=mask[q+dirs[2]],dd=mask[q+dirs[3]],
+            e=mask[q+dirs[4]],f=mask[q+dirs[5]],g=mask[q+dirs[6]],h=mask[q+dirs[7]];
+          var count=a+b+c+dd+e+f+g+h;
+          if(count<2||count>6)continue;
+          var transitions=(1-a)*b+(1-b)*c+(1-c)*dd+(1-dd)*e+(1-e)*f+(1-f)*g+(1-g)*h+(1-h)*a;
+          if(transitions!==1)continue;
+          if(phase===0?(a*c*e||c*e*g):(a*c*g||a*e*g))continue;
+          remove.push(q);
+        }
+        if(remove.length) {
+          changed=true;
+          for(var r=0;r<remove.length;r++)mask[remove[r]]=0;
+          var next=0;for(var k=0;k<n;k++)if(mask[active[k]])active[next++]=active[k];n=next;
+        }
+      }
+    }
+    // Discard redundant diagonal corner connections: no tiny triangular loops.
+    var edges=new Uint8Array(size), degree=new Uint8Array(size);
+    for(var j=0;j<n;j++) {
+      var q=active[j];
+      for(var k=0;k<8;k++) {
+        if(!mask[q+dirs[k]])continue;
+        if(k%2 && (mask[q+dirs[(k+7)%8]]||mask[q+dirs[(k+1)%8]]))continue;
+        edges[q]|=1<<k;degree[q]++;
+      }
+    }
+    var paths=[];
+    function pixelPoint(q){return pl.apply(q%stride-0.5,Math.floor(q/stride)-0.5);}
+    function add(path,preserve) {
+      if(preserve||length(path)>=minLen)paths.push(simplify(path,Math.min(0.06,pl.s*0.7)));
+      if(paths.length>100000)throw new Error("Zu viele Mittellinien. Hintergrundschwelle senken oder Bild vereinfachen.");
+    }
+    function trace(start,k) {
+      var q=start,path=[pixelPoint(q)];
+      while(true) {
+        var next=q+dirs[k];edges[q]&=~(1<<k);edges[next]&=~(1<<((k+4)%8));
+        path.push(pixelPoint(next));q=next;
+        if(q===start||degree[q]!==2||!edges[q])break;
+        for(k=0;k<8&&!(edges[q]&(1<<k));k++);
+      }
+      add(path,degree[start]>2&&degree[q]>2);
+    }
+    // Start at endpoints and branch points; cycles have no such node.
+    for(var j=0;j<n;j++) {
+      var q=active[j];
+      if(degree[q]===2)continue;
+      if(degree[q]===0) {
+        // A filled small dot may thin to a single pixel. Keep it if it had
+        // neighbouring foreground, or if its original pixel is large enough.
+        var neighbours=0;for(var k=0;k<8;k++)neighbours+=source[q+dirs[k]];
+        if(neighbours>=2||pl.s>=minLen) {
+          var half=Math.min(pl.s*0.45,0.07), pt=pixelPoint(q);
+          paths.push([{x:pt.x-half,y:pt.y},{x:pt.x+half,y:pt.y}]);
+        }
+      }
+      for(var k=0;k<8;k++)if(edges[q]&(1<<k))trace(q,k);
+    }
+    for(var j=0;j<n;j++){var q=active[j];for(var k=0;k<8;k++)if(edges[q]&(1<<k))trace(q,k);}
+    // Tiny 2×2 components can disappear completely during thinning. Preserve
+    // those dots, but never invent connections between original components.
+    for(var orig=0;orig<size;orig++)if(source[orig]===1) {
+      var head=0,tail=1,hasSkeleton=false,sumX=0,sumY=0;
+      active[0]=orig;source[orig]=2;
+      while(head<tail) {
+        var q=active[head++];if(mask[q])hasSkeleton=true;
+        sumX+=q%stride-0.5;sumY+=Math.floor(q/stride)-0.5;
+        for(var k=0;k<8;k++){var next=q+dirs[k];if(source[next]===1){source[next]=2;active[tail++]=next;}}
+      }
+      if(!hasSkeleton&&tail>=2) {
+        var pt=pl.apply(sumX/tail,sumY/tail),half=Math.min(pl.s*0.45,0.07);
+        paths.push([{x:pt.x-half,y:pt.y},{x:pt.x+half,y:pt.y}]);
+      }
+      if(paths.length>100000)throw new Error("Zu viele Mittellinien. Hintergrundschwelle senken oder Bild vereinfachen.");
+    }
+    // Nearest-neighbour route optimisation is quadratic, bound large inputs.
+    if(paths.length<=4500)return order(paths,mountingTipPosition(p));
+    return paths;
+  }
+  function rasterUsesCenterline(p) {return p.rasterMethod===2 || (p.rasterMethod!==1 && p.rasterLevels===1);}
+
   function buildRaster(d,p) {
     if (p.cut) throw new Error("Rasterbilder können nur mit dem Stift gezeichnet werden.");
     var min=p.rasterMin,max=p.rasterMax,threshold=p.rasterThreshold,levels=p.rasterLevels;
-    var minLen=Number.isFinite(p.rasterMinLen)?Math.max(0.05,p.rasterMinLen):0.15;
-    if (![min,max,threshold,levels,p.rasterAngle,p.width].every(Number.isFinite) || min<0.1 || max<min || max>10 ||
-        threshold<1 || threshold>255 || !Number.isInteger(levels) || levels<2 || levels>16 || p.width<=0)
+    var minLen=Number.isFinite(p.rasterMinLen)?Math.max(0.05,p.rasterMinLen):0.15, centerline=rasterUsesCenterline(p);
+    if ((!centerline && (![min,max,p.rasterAngle].every(Number.isFinite) || min<0.1 || max<min || max>10)) || ![threshold,levels,p.width].every(Number.isFinite) ||
+        threshold<1 || threshold>255 || !Number.isInteger(levels) || levels<1 || levels>16 || p.width<=0)
       throw new Error("Rasterbild: gültige Schwelle, Graustufen und Linienabstände (Minimum ≤ Maximum) einstellen.");
     var pl=new Placement(d,p), frame=frameOf(d,p), paths=[], samples=0;
     // Jedem Tonwert genau einen Abstand in realen Millimetern zuordnen.
     var tones=new Int8Array(d.pixels.length), present=new Array(levels).fill(false);
-    for(var i=0;i<tones.length;i++) {
+    for(var i=0;!centerline&&i<tones.length;i++) {
       var lum=d.pixels[i], level=lum>=threshold?-1:p.rasterMono?levels-1:Math.min(levels-1,Math.floor((threshold-lum)*levels/threshold));
       tones[i]=level; if(level>=0)present[level]=true;
     }
@@ -750,7 +846,7 @@ var Engine = (function () {
       var pitch=Math.max(0.04,Math.min(0.15,min/2,pl.s/2));
       for(var l=0;l<levels;l++) {
         if(!present[l] || (cross&&l<Math.ceil((levels-1)/2)))continue;
-        var spacing=max-(max-min)*l/(levels-1);
+        var spacing=levels===1?min:max-(max-min)*l/(levels-1);
         for(var k=Math.ceil(vmin/spacing-0.5);(k+0.5)*spacing<vmax;k++) {
           var v=(k+0.5)*spacing, hits=[];
           for(var e=0;e<4;e++) {
@@ -782,14 +878,14 @@ var Engine = (function () {
         i=end;row++;
       }
     }
-    pass(p.rasterAngle,false);
-    if(p.rasterCross)pass(p.rasterAngle+90,true);
+    if(centerline) paths=rasterCenterlines(d,p,pl,threshold,minLen);
+    else { pass(p.rasterAngle,false); if(p.rasterCross)pass(p.rasterAngle+90,true); }
     if(p.clip) {
       var clipped=[];
       paths.forEach(function(line){clipRect(line,p.paperX+p.margin,p.paperY+p.margin,p.paperX+p.paperW-p.margin,p.paperY+p.paperH-p.margin,clipped);});
-      paths=clipped.filter(function(line){return length(line)>=minLen;});
+      paths=clipped.filter(function(line){return length(line)>=(centerline?0.001:minLen);});
     }
-    var res={paths:paths,frame:frame,drawLen:0,travelLen:0,seconds:0,liftCount:0,outlinePaths:0,hatchLines:paths.length,
+    var res={paths:paths,frame:frame,drawLen:0,travelLen:0,seconds:0,liftCount:0,outlinePaths:centerline?paths.length:0,hatchLines:centerline?0:paths.length,
       outsidePaper:false,outsideBed:false,outsideYLimit:outsideYLimits(paths,p),rasterPenWidth:p.rasterPenWidth};
     paths.forEach(function(line){line.forEach(function(q){
       if(q.x<p.paperX-0.05||q.x>p.paperX+p.paperW+0.05||q.y<p.paperY-0.05||q.y>p.paperY+p.paperH+0.05)res.outsidePaper=true;
@@ -1514,7 +1610,7 @@ var Engine = (function () {
 
   return {
     JoinTol: JoinTol, pauseZ: pauseZ, validPauseZ: validPauseZ, validYLimit: validYLimit, outsideYLimits: outsideYLimits, reachableY: reachableY, mountingPosition: mountingPosition, mountingTipPosition: mountingTipPosition, testSpacings: testSpacings, testPatternBounds: testPatternBounds, cardBounds: cardBounds, cardParams: cardParams, validateWorkpiece: validateWorkpiece, build: build, gcodeWrite: gcodeWrite, gcodeHoming: gcodeHoming,
-    rasterFromRGBA: rasterFromRGBA, moveTime: moveTime, zTime: zTime, dist: dist, length: length
+    rasterFromRGBA: rasterFromRGBA, rasterUsesCenterline: rasterUsesCenterline, moveTime: moveTime, zTime: zTime, dist: dist, length: length
   };
 })();
 if (typeof module !== "undefined") module.exports = Engine;
@@ -2167,7 +2263,7 @@ var BambuExport = (function () {
 (function () {
 "use strict";
 
-var VERSION = "3.6";
+var VERSION = "3.7";
 var TEXTS = JSON.parse(document.getElementById("texts").textContent);
 var TIPS = TEXTS.tips, GUIDE = TEXTS.guide;
 var ENGINE_SRC = document.getElementById("engine-src").textContent;
@@ -2384,16 +2480,18 @@ function buildUi() {
   U.gTest.style.display = "none";
 
   U.gRaster = group(L, "Rasterbild");
+  U.rasterMethod = rowSel(U.gRaster, "Verarbeitung", "rastermethod", null, ["Automatisch (1 Graustufe = Mittellinien)", "Schraffur (Fotos / Flächen)", "Mittellinien (Strichzeichnung)"], 0);
+  U.rasterMethod.onchange = function(){paramChanged(true);};
   U.rasterThreshold = rowNum(U.gRaster, "Hintergrundschwelle (1–255)", "rasterthreshold", null, 1, 255, 0, 1, 240);
   U.rasterMono = rowChk(U.gRaster, "Einfarbig (Schrift und Logos)", "rastermono", false, null);
   U.rasterMinLen = rowNum(U.gRaster, "Kürzeste Linie [mm]", "rasterminlen", null, 0.05, 2, 2, 0.05, 0.15);
-  U.rasterLevels = rowNum(U.gRaster, "Graustufen", "rasterlevels", null, 2, 16, 0, 1, 8);
+  U.rasterLevels = rowNum(U.gRaster, "Graustufen", "rasterlevels", null, 1, 16, 0, 1, 8);
   var rasterRange = rowNum2(U.gRaster, "Linienabstand min. – max. [mm]", "rastermin", "rastermax", null, 0.1, 10, 2, 0.1, 0.3, 1.4);
   U.rasterMin = rasterRange[0]; U.rasterMax = rasterRange[1];
   U.rasterAngle = rowNum(U.gRaster, "Schraffurwinkel [°]", "rasterangle", null, -180, 180, 0, 5, 45);
   U.rasterCross = rowChk(U.gRaster, "Kreuzschraffur in dunklen Bereichen (+90°)", "rastercross", false, null);
   U.rasterPenWidth = rowNum(U.gRaster, "Stiftbreite (Vorschau) [mm]", "rasterpenwidth", null, 0.1, 2, 2, 0.1, 0.4);
-  U.gRaster.appendChild(h("div", {cls:"infotxt",text:"Helle Pixel ab der Schwelle und transparente Hintergründe bleiben frei. Dunkler = engere Linien. Einfarbig nutzt für alle Vordergrundpixel den minimalen Linienabstand; kleine Linien erhalten feine Details. Die Stiftbreite ändert nur die Vorschau, nicht den realen Stift."}));
+  U.gRaster.appendChild(h("div", {cls:"infotxt",text:"Helle Pixel ab der Schwelle und transparente Hintergründe bleiben frei. Mittellinien folgen den Bildstrichen; breite Vollflächen werden dabei vereinfacht. Für Fotos und Flächen Schraffur wählen. 255 erfasst auch fast weiße Pixel. Die Stiftbreite ändert nur die Vorschau, nicht den realen Stift."}));
   U.gRaster.style.display = "none";
 
   var g4 = group(L, "Zeichenstil");
@@ -2635,7 +2733,7 @@ function readParams() {
     paperX: U.px.get(), paperY: U.py.get(), paperW: U.paperW.get(), paperH: U.paperH.get(), margin: U.margin.get(),
     width: U.width.get(), rot: U.rot.get(), offU: U.offU.get(), offV: U.offV.get(), testMin: U.testMin.get(), testMax: U.testMax.get(), testVariant: U.testVariant.get(),
     positionMode: isPosition(), cardW:U.cardW.get(), cardH:U.cardH.get(), cardThickness:U.cardThickness.get(), cardOffX:U.cardOffX.get(), cardOffY:U.cardOffY.get(),
-    rasterThreshold:U.rasterThreshold.get(), rasterLevels:U.rasterLevels.get(), rasterMin:U.rasterMin.get(), rasterMax:U.rasterMax.get(),
+    rasterMethod:U.rasterMethod.get(), rasterThreshold:U.rasterThreshold.get(), rasterLevels:U.rasterLevels.get(), rasterMin:U.rasterMin.get(), rasterMax:U.rasterMax.get(),
     rasterMono:U.rasterMono.get(), rasterMinLen:U.rasterMinLen.get(), rasterAngle:U.rasterAngle.get(), rasterCross:U.rasterCross.get(), rasterPenWidth:U.rasterPenWidth.get(),
     mirror: U.mirror.get(), clip: isPosition() || U.clip.get(),
     outlineFills: true, drawStrokes: true, hatch: !isCut() && st === 1, contour: !isCut() && st === 2,
@@ -2663,6 +2761,7 @@ function paramChanged(immediate) {
   updateHeightLabel();
   updateShift();
   updateInfo();
+  updateRasterControls();
   if (!design) return;
   clearTimeout(computeTimer);
   computeTimer = null;
@@ -2683,6 +2782,10 @@ function updateShift() {
 }
 function updateHeightLabel() {
   U.lblHeight.textContent = design && !design.testPattern ? "Höhe: " + fmt(U.width.get() * design.h / design.w, 1) + " mm" : "Höhe: –";
+}
+function updateRasterControls() {
+  var mid=Engine.rasterUsesCenterline(readParams());
+  [U.rasterMin,U.rasterMax,U.rasterAngle,U.rasterCross,U.rasterMono].forEach(function(f){f.el.disabled=mid;});
 }
 function updateStyleEnabled() {
   var s = U.style.get();
@@ -2917,7 +3020,7 @@ function dur(sec) {
 }
 function updateInfo() {
   var warn = [];
-  if (design && design.raster && U.rasterMin.get()>U.rasterMax.get())
+  if (design && design.raster && !Engine.rasterUsesCenterline(readParams()) && U.rasterMin.get()>U.rasterMax.get())
     warn.push("Rasterbild: Minimaler Linienabstand darf nicht größer als der maximale sein.");
   if (design && design.testPattern) {
     try {
