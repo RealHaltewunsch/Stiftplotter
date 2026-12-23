@@ -1080,6 +1080,8 @@ var Engine = (function () {
   function gcodeWrite(paths, m, label, version) {
     if (!validYLimit(m) || belowYLimit(paths, m))
       throw new Error("Fahrbahn unterschreitet die Y-Untergrenze oder Y-Untergrenze ist ungültig.");
+    if (m.yMin > 0 && m.home && !m.pause)
+      throw new Error("Homing bei aktiver Y-Fahrgrenze nur getrennt und ohne Halter durchführen.");
     var slow = Math.min(1.0, m.zUp - m.zDown);
     var g = [];
     var now = new Date();
@@ -1097,6 +1099,8 @@ var Engine = (function () {
       g.push("; Start in der Wechselhoehe von Teil 1, danach faehrt Z auf '" + TL + " oben', erst dann beginnt die Bewegung in XY.");
     } else if (m.home) {
       g.push("G28 ; Homing");
+    } else {
+      g.push("; Start nur aus referenzierter Position innerhalb der Y-Fahrgrenze, Halter montiert.");
     }
     if (m.accel > 0) g.push("M204 S" + Fd(m.accel) + " ; Beschleunigung");
     g.push("G1 Z" + f3(m.zUp) + " F" + Fd(m.fZ) + " ; " + TL + " hoch");
@@ -2356,6 +2360,8 @@ function saveGcode() {
   var res = result;
   if (!Engine.validYLimit(m) || Engine.belowYLimit(res.paths, m))
     return info("Y-Fahrgrenze", "Export gesperrt: Die Fahrbahn muss vollständig bei Y ≥ " + fmt(m.yMin, 1) + " mm liegen (Y-Untergrenze kleiner als Bettlänge). Bitte Design oder Einstellungen korrigieren.");
+  if (m.yMin > 0 && m.home && !m.pause)
+    return info("Y-Fahrgrenze", "Homing mit montiertem Halter kann in die Sperrzone fahren. Bitte unter den Maschineneinstellungen „Zwei Dateien“ aktivieren, oder ohne Homing nur aus einer bereits referenzierten, sicheren Position starten.");
   return checkZ(m).then(function (ok) {
     if (!ok) return;
     return ask("Z-Höhen bestätigen",

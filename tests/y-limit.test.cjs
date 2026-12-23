@@ -47,3 +47,8 @@ test('build detects forbidden region after placement and after knife compensatio
   assert.equal(cut.outsideYLimit,true);
   assert.throws(()=>E.gcodeWrite(cut.paths,{...machine,cut:true},'test','test'), /Y-Untergrenze/);
 });
+test('single-file homing is refused when the attachment limits Y', () => {
+  const paths = [[pt(20,40),pt(20,50)]];
+  assert.throws(()=>E.gcodeWrite(paths,{...machine,pause:false},'test','test'), /Homing/);
+  assert.doesNotMatch(E.gcodeWrite(paths,{...machine,home:false},'test','test'), /^G28/m);
+});
