@@ -62,8 +62,21 @@ test('PNG uses paper clipping, the Y limit, workpiece workflow and same G-code/3
   assert.throws(()=>E.build(d,{...p,rasterMin:2}),/Rasterbild/);
 });
 test('PNG controls and file types are wired up with requested defaults',()=>{
-  assert.match(html,/accept="\.svg,image\/svg\+xml,\.png,image\/png"/);
+  assert.match(html,/accept="\.svg,image\/svg\+xml,\.png,image\/png,\.webp,image\/webp,\.jpg,\.jpeg,image\/jpeg"/);
   assert.match(html,/"rastermin", "rastermax", null, 0\.1, 10, 2, 0\.1, 0\.3, 1\.4/);
   assert.match(html,/"rasterangle", null, -180, 180, 0, 5, 45/);
   assert.match(html,/Engine\.rasterFromRGBA\(cv\.width,cv\.height,ctx\.getImageData/);
+});
+
+test('monochrome mode renders even light coloured foreground at the minimum distance',()=>{
+  const d=img(80,40,()=>[15,175,205,255]);
+  const normal=E.build(d,p),mono=E.build(d,{...p,rasterMono:true});
+  assert.ok(mono.paths.length>normal.paths.length);
+  const ys=mono.paths.map(path=>path[0].y).sort((a,b)=>a-b);
+  for(let i=1;i<ys.length;i++)near(ys[i]-ys[i-1],.3);
+});
+test('short line setting preserves fine artwork formerly discarded by the half-millimetre cutoff',()=>{
+  const d=img(400,200,(x)=>x===200?0:255);
+  const fine=E.build(d,{...p,rasterMinLen:.1,rasterAngle:0}), coarse=E.build(d,{...p,rasterMinLen:.5,rasterAngle:0});
+  assert.ok(fine.paths.length>0);assert.equal(coarse.paths.length,0);
 });

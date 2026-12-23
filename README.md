@@ -1,6 +1,6 @@
 # Stiftplotter Bambulab X2D by addicted2create
 
-Ein kostenloses Browser-Werkzeug, das SVG-Dateien und PNG-Rasterbilder in G-Code umwandelt, damit ein 3D-Drucker (gedacht für den Bambu Lab X2D) mit einem Stifthalter als Zeichenplotter oder mit einem Schleppmesser als Schneideplotter arbeiten kann. Beim Start wählst du den Modus: **Zeichnen** oder **Schneiden**.
+Ein kostenloses Browser-Werkzeug, das SVG-Dateien und Rasterbilder (PNG, WebP, JPEG) in G-Code umwandelt, damit ein 3D-Drucker (gedacht für den Bambu Lab X2D) mit einem Stifthalter als Zeichenplotter oder mit einem Schleppmesser als Schneideplotter arbeiten kann. Beim Start wählst du den Modus: **Zeichnen** oder **Schneiden**.
 
 Alles läuft lokal in deinem Browser. Es werden keine Dateien hochgeladen und keine Daten gesendet. Die letzten Einstellungen merkt sich der Browser nur auf deinem eigenen Rechner.
 
@@ -21,7 +21,7 @@ Alles läuft lokal in deinem Browser. Es werden keine Dateien hochgeladen und ke
 Das Homing darf **nicht** mit montiertem Stifthalter stattfinden, da der Kopf dabei das Bett anfährt und abtastet. Mit dem Halter ist außerdem der vordere Fahrbereich der **Düse** nicht erreichbar. Die Maschinen-Y-Untergrenze lässt den Maschinenursprung unverändert: Bei einem 256-mm-Bett und Y-Minimum 40 mm kann der Druckkopf von Maschinen-Y40 bis Y256 fahren. Sitzt die Stiftspitze 40 mm vor der Düse, erreicht sie dabei Papier-Y0 bis Y216; die hinteren 40 mm des Papiers sind nicht erreichbar. Die tatsächliche Grenze vorab prüfen und bei Bedarf Sicherheitsabstand einplanen.
 
 ### 3. G-Code mit dem Programm erstellen
-1. Die Seite öffnen und eine SVG- oder PNG-Datei laden (oder ins Fenster ziehen; PNG nur zum Zeichnen).
+1. Die Seite öffnen und eine SVG- oder Bilddatei (PNG, WebP, JPEG) laden (oder ins Fenster ziehen; Rasterbilder nur zum Zeichnen).
 2. Papier- und Druckbettgröße sowie die Lage der linken unteren Papierecke eintragen. Die **Maschinen-Y-Untergrenze** (Standard 40 mm) und den **Stiftversatz nach vorne** (Standard 40 mm) getrennt prüfen. Positive Versatzwerte bezeichnen eine Spitze vor der Düse, die Umrechnung ist Maschinen-Y = Papier-Y + Versatz. Beim Schneiden ist der Halterversatz separat gespeichert und standardmäßig 0 mm (bitte messen).
 3. Größe, Drehung, Versatz und Zeichenart wählen. In der Vorschau und mit der Simulation das Ergebnis prüfen.
 4. Die notierten Werte bei **Z Stift oben** und **Z Stift unten** (gelbes Feld) eintragen.
@@ -39,11 +39,11 @@ Am Drucker fortsetzen (bei zwei Dateien stattdessen Teil 2 starten) und **neben 
 
 ---
 
-## PNG-Rasterbild-Import (Zeichnen und Positionierplotten)
+## Rasterbild-Import (PNG, WebP, JPEG) (Zeichnen und Positionierplotten)
 
-**SVG / PNG laden** unterstützt PNG-Dateien direkt, ohne Vektorisierung. Das Bild wird lokal im Browser in Graustufen gelesen; volle Transparenz und Helligkeitswerte ab der Hintergrundschwelle bleiben unbemalt. Teiltransparenz wird gegen Weiß verrechnet. Die Zeichnung verwendet weiterhin die bestehenden Papierkoordinaten, die Y-Fahrgrenzen, die Montagepause und beide Zeichen-Exportformate.
+**SVG / Bild laden** unterstützt PNG-, WebP- und JPEG-Dateien direkt, ohne Vektorisierung. Das Bild wird lokal im Browser in Graustufen gelesen; volle Transparenz und Helligkeitswerte ab der Hintergrundschwelle bleiben unbemalt. Teiltransparenz wird gegen Weiß verrechnet. Die Zeichnung verwendet weiterhin die bestehenden Papierkoordinaten, die Y-Fahrgrenzen, die Montagepause und beide Zeichen-Exportformate.
 
-Unter **Rasterbild (PNG)** sind standardmäßig die Hintergrundschwelle 240 (von 255), 8 Graustufen, 0,30 mm minimaler und 1,40 mm maximaler Linienabstand sowie 45° Schraffurwinkel eingestellt. Dunkle Tonwerte erhalten engere und helle weitere Schraffurlinien. Die optionale Kreuzschraffur zeichnet in dunklen Bereichen eine zweite, um 90° gedrehte Lage. Die Stiftbreite verändert lediglich die Vorschau; die tatsächliche Strichbreite hängt vom verwendeten Stift ab. Änderungen werden sofort neu berechnet. An Tonwertübergängen können unterschiedliche Schraffurraster zusammentreffen; extrem kleine Details werden zugunsten kürzerer Fahrwege ausgelassen. Große PNGs werden zur Verarbeitung auf höchstens 2048 Pixel je Seite herunterskaliert. Sehr aufwendige Rasterbilder werden mit einer Fehlermeldung begrenzt. Schneiden bleibt auf SVG beschränkt.
+Unter **Rasterbild** sind standardmäßig die Hintergrundschwelle 240 (von 255), 8 Graustufen, 0,30 mm minimaler und 1,40 mm maximaler Linienabstand sowie 45° Schraffurwinkel eingestellt. Dunkle Tonwerte erhalten engere und helle weitere Schraffurlinien. Die optionale Kreuzschraffur zeichnet in dunklen Bereichen eine zweite, um 90° gedrehte Lage. Die Stiftbreite verändert lediglich die Vorschau; die tatsächliche Strichbreite hängt vom verwendeten Stift ab. Änderungen werden sofort neu berechnet. An Tonwertübergängen können unterschiedliche Schraffurraster zusammentreffen; die kürzeste gezeichnete Linie ist einstellbar (Standard 0,15 mm). Für einfarbige Schrift und Logos nutzt der Modus **Einfarbig** für alle Pixel unter der Schwelle den minimalen Abstand, statt farbige Schrift als helles Grau zu schraffieren. Große Rasterbilder werden zur Verarbeitung auf höchstens 2048 Pixel je Seite herunterskaliert. Sehr aufwendige Rasterbilder werden mit einer Fehlermeldung begrenzt. Schneiden bleibt auf SVG beschränkt.
 
 ## Schraffur-Testmuster (nur Zeichnen)
 
