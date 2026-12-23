@@ -66,6 +66,24 @@ Der Auswurfschacht ist am X2D für die Montage des getesteten Stifthalters geeig
 
 ---
 
+## WLAN-Export für Bambu Studio (X2D)
+
+Unter **Erzeugen / Speichern → Dateiformat** kann alternativ zum normalen `.gcode` das Format **Bambu Studio / X2D (.gcode.3mf)** ausgewählt werden. Es ist für den X2D mit 0,4-mm-Düsen, Textured PEI und einem einzelnen Zeichen- oder Positionierauftrag inklusive Homing vorgesehen. Die Datei enthält den unveränderten Plotter-G-Code samt Prüfsumme, Vorschaubild und minimalen Drucker-Metadaten. PLA ist nur eine formale Materialangabe (0 g); es gibt keine Extrusions- oder Heizbefehle.
+
+1. `.gcode.3mf` speichern und in Bambu Studio über **Datei → Projekt öffnen** laden. Nicht erneut slicen.
+2. Die 3D-Ansicht bleibt mangels Extrusion leer. Die normale Plotter-Vorschau bleibt die Kontrolle der Zeichenwege.
+3. Zunächst nur an den Druckerspeicher senden, nicht unbeaufsichtigt starten. Zusätzliche automatische Kalibrierungen deaktivieren. Den Ablauf zuerst vollständig ohne Stifthalter testen und dabei am Drucker bleiben.
+
+Import und aktivierter Druckknopf wurden mit Bambu Studio 2.9.2.65 geprüft. Die tatsächliche Übertragung und Ausführung auf dem X2D per WLAN sind noch nicht praktisch verifiziert. Der normale `.gcode`-Export bleibt verfügbar und voreingestellt.
+
+## Bed-Mesh / Höhenkorrektur (Recherche)
+
+Das X2D-Profil in Bambu Studio nutzt `G29 A1` bzw. `G29 A2` mit einem rechteckigen Messbereich und `G29.2 S1` zur Aktivierung der Kompensation. Anzahl und Verteilung der Messpunkte bestimmt die Firmware; eine exakt fünfpunktige Messung, eine kalte Messung außerhalb des normalen Startablaufs sowie eine XY-Verschiebung des Meshs sind für den X2D noch nicht verifiziert.
+
+Vor der Montage kann die Düse auch die vorderen Papierkoordinaten erreichen. Die Höhenmessung müsste an den tatsächlichen Papierkoordinaten erfolgen. Bei einem Stiftversatz von 40 mm nach vorne wird der an Düsen-Y60 ermittelte Höhenwert später bei Maschinen-Y100 benötigt. Ein unverändert im Maschinenkoordinatensystem verwendetes Mesh löst diesen Versatz nicht zuverlässig. Daher ist derzeit weder ein experimenteller G29-Aufruf noch eine Ursprungsverschiebung im Plotter-G-Code enthalten. Für eine korrekte Höhenkompensation sind entweder versetzbare Firmware-Messwerte oder vom Generator interpolierte, separat ermittelte Höhenwerte nötig.
+
+---
+
 ## Modus „Schneiden“ (Schleppmesser)
 
 Im Schneidmodus werden nur die **Konturen** des SVG geschnitten (Löcher inklusive, keine Füllung). Innenkonturen werden zuerst geschnitten, der Außenrand zuletzt. Das Programm gleicht den Versatz der Klinge aus (Bögen an Ecken, Überschnitt bei geschlossenen Formen). Typischer Einsatz: Aufkleber aus Vinylfolie mit Trägerpapier („Kiss-Cut“: Folie ganz, Trägerpapier nicht durchschneiden).

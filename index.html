@@ -1929,11 +1929,100 @@ var SvgLoader = (function () {
 })();
 
 </script>
+<script id="bambu-export-src">
+// Eigenständiger, unkomprimierter ZIP-Container für den X2D; keine Scheinextrusion.
+var BambuExport = (function () {
+  "use strict";
+  var enc = new TextEncoder();
+  function md5(data) {
+    var len = data.length, padded = new Uint8Array(Math.ceil((len + 9) / 64) * 64);
+    padded.set(data); padded[len] = 128;
+    var dv = new DataView(padded.buffer);
+    dv.setUint32(padded.length - 8, (len * 8) >>> 0, true);
+    dv.setUint32(padded.length - 4, Math.floor(len / 536870912), true);
+    var shifts = [7,12,17,22,5,9,14,20,4,11,16,23,6,10,15,21];
+    var k = Array.from({length:64},function (_,i){return Math.floor(Math.abs(Math.sin(i+1))*4294967296)>>>0;});
+    var h = [0x67452301,0xefcdab89,0x98badcfe,0x10325476];
+    for (var off=0;off<padded.length;off+=64) {
+      var a=h[0], b=h[1], c=h[2], d=h[3];
+      for (var i=0;i<64;i++) {
+        var f,g,round=Math.floor(i/16);
+        if(round===0){f=(b&c)|(~b&d);g=i;}
+        else if(round===1){f=(d&b)|(~d&c);g=(5*i+1)%16;}
+        else if(round===2){f=b^c^d;g=(3*i+5)%16;}
+        else{f=c^(b|~d);g=(7*i)%16;}
+        var s=shifts[round*4+i%4], x=(a+f+k[i]+dv.getUint32(off+4*g,true))|0;
+        var next=(b+((x<<s)|(x>>>(32-s))))|0;
+        a=d;d=c;c=b;b=next;
+      }
+      h[0]=(h[0]+a)|0;h[1]=(h[1]+b)|0;h[2]=(h[2]+c)|0;h[3]=(h[3]+d)|0;
+    }
+    var digest=new Uint8Array(16), out=new DataView(digest.buffer);
+    h.forEach(function(v,i){out.setUint32(4*i,v,true);});
+    return Array.from(digest,function(v){return v.toString(16).padStart(2,"0");}).join("").toUpperCase();
+  }
+  var crcTable=Array.from({length:256},function(_,i){for(var j=0;j<8;j++)i=(i>>>1)^((i&1)?0xedb88320:0);return i>>>0;});
+  function crc32(bytes){var crc=0xffffffff;for(var i=0;i<bytes.length;i++)crc=(crc>>>8)^crcTable[(crc^bytes[i])&255];return (crc^0xffffffff)>>>0;}
+  function zipStore(files) {
+    var entries=[], total=0, directorySize=0;
+    Object.keys(files).forEach(function(n){
+      var name=enc.encode(n), data=typeof files[n]==="string"?enc.encode(files[n]):files[n];
+      entries.push({name:name,data:data,crc:crc32(data),offset:total});
+      total+=30+name.length+data.length; directorySize+=46+name.length;
+    });
+    var buf=new Uint8Array(total+directorySize+22), d=new DataView(buf.buffer), p=0, central=total;
+    function u16(i,v){d.setUint16(i,v,true);} function u32(i,v){d.setUint32(i,v,true);}
+    entries.forEach(function(e){
+      p=e.offset; u32(p,0x04034b50);u16(p+4,20);u16(p+6,0x800);u16(p+12,33);u32(p+14,e.crc);u32(p+18,e.data.length);u32(p+22,e.data.length);u16(p+26,e.name.length);
+      buf.set(e.name,p+30);buf.set(e.data,p+30+e.name.length);
+      p=central;u32(p,0x02014b50);u16(p+4,20);u16(p+6,20);u16(p+8,0x800);u16(p+14,33);u32(p+16,e.crc);u32(p+20,e.data.length);u32(p+24,e.data.length);u16(p+28,e.name.length);u32(p+42,e.offset);
+      buf.set(e.name,p+46); central+=46+e.name.length;
+    });
+    u32(central,0x06054b50);u16(central+8,entries.length);u16(central+10,entries.length);u32(central+12,directorySize);u32(central+16,total);
+    return buf;
+  }
+  function validateMachine(m) {
+    if(m.bedX!==256 || m.bedY!==256 || !m.home || m.pause || m.cut)
+      throw new Error("Der Bambu-Studio-Export ist zunächst nur für den X2D (256 × 256 mm), Zeichnen/Positionierplotten, eine Datei mit Homing und Montagepause verfügbar.");
+  }
+  function build(gcode,m,res,thumbnail) {
+    validateMachine(m);
+    if(!/^G28\s*;/m.test(gcode) || !/^M400 U1\s*;/m.test(gcode)) throw new Error("Bambu-Export benötigt Homing ohne Halter und Montagepause.");
+    // Keine Änderungen am eigentlichen G-Code; nur für die Oberfläche ein neutraler Filament-Platzhalter mit 0 Verbrauch.
+    if(gcode.split(/\r?\n/).some(function(l){
+      var code=l.split(";")[0].trim();
+      return code!=="" && !/^(?:G21|G90|G28|M400(?: U1)?|M204 S\d+|G1(?: [XYZF][-+]?\d+(?:\.\d+)?)+)$/.test(code);
+    })) throw new Error("Der Bambu-Export darf nur die bekannten extrusions- und heizungsfreien Plotter-Befehle enthalten.");
+    if(!(thumbnail instanceof Uint8Array)||thumbnail[0]!==137||thumbnail[1]!==80||thumbnail[2]!==78||thumbnail[3]!==71)throw new Error("PNG-Vorschaubild fehlt.");
+    var xml='<?xml version="1.0" encoding="UTF-8"?>\n';
+    var meta=function(o){return Object.keys(o).map(function(k){return '<metadata key="'+k+'" value="'+o[k]+'"/>';}).join("\n");};
+    var config={curr_bed_type:"Textured PEI Plate",default_nozzle_volume_type:["Standard","Standard"],extruder_nozzle_diameter:["0.4","0.4"],extruder_nozzle_volume_type:["Standard","Standard"],extruder_printable_area:["0x0,256x0,256x256,0x256","20.5x0,256x0,256x256,20.5x256"],extruder_printable_height:["261","256"],extruder_type:["Direct Drive","Bowden"],gcode_flavor:"marlin",multi_nozzle_diameter_mode:"0",nozzle_diameter:["0.4","0.4"],physical_extruder_map:["1","0"],print_settings_id:"0.20mm Standard @BBL X2D",printable_area:["0x0","256x0","256x256","0x256"],printable_height:"261",printer_model:"Bambu Lab X2D",printer_settings_id:"Bambu Lab X2D 0.4 nozzle",printer_technology:"FFF",printer_variant:"0.4",single_extruder_multi_material:"1",filament_settings_id:["Bambu PLA Basic @BBL X2D 0.4 nozzle"],filament_ids:["GFA00"],filament_colour:["#000000"],filament_colour_type:["0"],filament_type:["PLA"],filament_vendor:["Bambu Lab"],filament_diameter:["1.75"],filament_diameter_map:["0.4"],filament_map:["1"],filament_map_mode:"Auto For Flush",filament_cost:["0"],filament_density:["1.24"],nozzle_volume:["92"],nozzle_volume_type:["Standard"],machine_start_gcode:"",machine_end_gcode:"",layer_change_gcode:"",change_filament_gcode:""};
+    var g=enc.encode(gcode), box=[Infinity,Infinity,-Infinity,-Infinity];
+    res.paths.forEach(function(path){path.forEach(function(pt){var x=Math.min(m.bedX,Math.max(0,pt.x)),y=Math.min(m.bedY,Math.max(m.yMin,pt.y+m.yOffset));box[0]=Math.min(box[0],x);box[1]=Math.min(box[1],y);box[2]=Math.max(box[2],x);box[3]=Math.max(box[3],y);});});
+    if(!box.every(Number.isFinite))throw new Error("Keine gültige Zeichenfläche.");
+    var files={};
+    files['[Content_Types].xml']=xml+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="gcode" ContentType="text/x.gcode"/></Types>';
+    files['_rels/.rels']=xml+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel-1" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/><Relationship Target="/Metadata/plate_1.png" Id="rel-2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/thumbnail"/><Relationship Target="/Metadata/plate_1.png" Id="rel-4" Type="http://schemas.bambulab.com/package/2021/cover-thumbnail-middle"/><Relationship Target="/Metadata/plate_1_small.png" Id="rel-5" Type="http://schemas.bambulab.com/package/2021/cover-thumbnail-small"/></Relationships>';
+    files['3D/3dmodel.model']=xml+'<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" xmlns:BambuStudio="http://schemas.bambulab.com/package/2021"><metadata name="Application">BambuStudio-02.09.02.65</metadata><metadata name="BambuStudio:3mfVersion">1</metadata><metadata name="Title">Stiftplotter X2D</metadata><resources/><build/></model>';
+    files['Metadata/project_settings.config']=JSON.stringify(config);
+    files['Metadata/model_settings.config']=xml+'<config><plate>'+meta({plater_id:1,plater_name:"",locked:"false",filament_map_mode:"Auto For Flush",filament_maps:1,filament_volume_maps:0,gcode_file:"Metadata/plate_1.gcode",thumbnail_file:"Metadata/plate_1.png",thumbnail_no_light_file:"Metadata/plate_no_light_1.png",top_file:"Metadata/top_1.png",pick_file:"Metadata/pick_1.png",pattern_bbox_file:"Metadata/plate_1.json"})+'</plate></config>';
+    files['Metadata/_rels/model_settings.config.rels']=xml+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/Metadata/plate_1.gcode" Id="rel-1" Type="http://schemas.bambulab.com/package/2021/gcode"/></Relationships>';
+    files['Metadata/slice_info.config']=xml+'<config><header><header_item key="X-BBL-Client-Type" value="slicer"/><header_item key="X-BBL-Client-Version" value="02.09.02.65"/></header><plate>'+meta({index:1,extruder_type:"0 1",nozzle_volume_type:"0 0",printer_model_id:"N6",nozzle_diameters:"0.4,0.4",timelapse_type:0,prediction:Math.max(1,Math.round(res.seconds||0)),weight:"0.00",pause_count:(gcode.match(/^M400 U1\b/gm)||[]).length,first_layer_time:0,outside:"false",support_used:"false",label_object_enabled:"false",support_material_on_wipe_tower:"false",enable_filament_dynamic_map:"false",has_filament_switcher:"false",multi_nozzle_diameter_mode:0,filament_maps:1,limit_filament_maps:0})+'<filament id="1" tray_info_idx="GFA00" type="PLA" color="#000000" used_m="0.00" used_g="0.00" group_id="0" nozzle_diameter="0.40" volume_type="Standard" used_for_object="false" used_for_support="false" directly_used="false" total_load_time="0.00" total_unload_time="0.00"/><nozzle id="0" extruder_id="1" nozzle_diameter="0.4" volume_type="Standard"/></plate></config>';
+    files['Metadata/plate_1.json']=JSON.stringify({bbox_all:box,bbox_objects:[],bed_type:"textured_plate",filament_colors:["#000000"],filament_ids:[0],first_extruder:0,first_layer_time:0,is_seq_print:false,nozzle_diameter:0.4,version:2});
+    files['Metadata/cut_information.xml']=xml+'<objects/>';
+    files['Metadata/filament_sequence.json']=JSON.stringify({plate_1:{sequence:[]}});
+    files['Metadata/plate_1.gcode']=g; files['Metadata/plate_1.gcode.md5']=md5(g);
+    ["plate_1.png","plate_1_small.png","plate_no_light_1.png","top_1.png","pick_1.png"].forEach(function(n){files['Metadata/'+n]=thumbnail;});
+    return zipStore(files);
+  }
+  return {build:build,validateMachine:validateMachine,md5:md5};
+})();
+</script>
 <script>
 (function () {
 "use strict";
 
-var VERSION = "3.2.2";
+var VERSION = "3.3";
 var TEXTS = JSON.parse(document.getElementById("texts").textContent);
 var TIPS = TEXTS.tips, GUIDE = TEXTS.guide;
 var ENGINE_SRC = document.getElementById("engine-src").textContent;
@@ -2225,6 +2314,9 @@ function buildUi() {
   U.zUp = rowNum(zb, "Z Stift oben [mm]", "zup", "zup", -10, 300, 2, 0.1, 15);
   U.zDown = rowNum(zb, "Z Stift unten [mm]", "zdown", "zdown", -10, 300, 2, 0.05, 10);
   g6.appendChild(zb);
+  U.exportFormat = rowSel(g6, "Dateiformat", "exportformat", null, ["G-Code (.gcode)", "Bambu Studio / X2D (.gcode.3mf)"], 0);
+  U.exportFormat.onchange = function () { saveSoon(); updateExportFormat(); };
+  U.exportInfo = h("div", {cls:"infotxt"}); g6.appendChild(U.exportInfo);
   U.btnSave = btn("G-Code speichern …", saveGcode, "primary wide");
   U.btnSave.style.padding = "9px 10px";
   g6.appendChild(U.btnSave);
@@ -2335,6 +2427,8 @@ function refreshModeUi() {
   refreshDesignUi();
   U.gCut.style.display = c ? "" : "none";
   U.gCard.style.display = isPosition() ? "" : "none";
+  U.exportFormat.row.style.display = c ? "none" : "";
+  updateExportFormat();
   U.paperTitle.textContent = isPosition() ? "Trägerpapier und Druckbett" : "Papier und Druckbett";
   U.margin.lbl.textContent = isPosition() ? "Zeichenrand auf Karte [mm]" : "Rand [mm]";
   U.gGeometry.querySelector("legend").textContent = isPosition() ? "Motiv auf Werkstück" : "Größe und Ausrichtung";
@@ -2391,7 +2485,7 @@ function readMachine() {
   return {
     zUp: U.zUp.get(), zDown: U.zDown.get(), fDraw: U.fDraw.get(), fTravel: U.fTravel.get(),
     fZ: U.fZ.get(), fLand: U.fLand.get(), accel: U.accel.get(),
-    bedX: U.bedX.get(), bedY: U.bedY.get(), yMin: U.yMin.get(), yOffset: U.yOffset.get(), home: U.home.get(), pause: !isPosition() && U.pause.get(), cut: isCut(), positionMode: isPosition(),
+    bedX: U.bedX.get(), bedY: U.bedY.get(), yMin: U.yMin.get(), yOffset: U.yOffset.get(), home: U.home.get(), pause: !isPosition() && U.pause.get(), cut: isCut(), positionMode: isPosition(), bambuExport: !isCut() && U.exportFormat.get() === 1,
     cardW:U.cardW.get(), cardH:U.cardH.get(), cardThickness:U.cardThickness.get(), cardOffX:U.cardOffX.get(), cardOffY:U.cardOffY.get(),
     paperX:U.px.get(), paperY:U.py.get(), paperW:U.paperW.get(), paperH:U.paperH.get(), margin:U.margin.get()
   };
@@ -2687,8 +2781,24 @@ function setStatus(s) { $("status").textContent = s; }
 function setStatusQuiet(s) { $("status").textContent = s; }
 
 // ------------------------------------------------------------------ Speichern
-function download(name, text) {
-  var url = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
+function updateExportFormat() {
+  var bambu = !isCut() && U.exportFormat.get() === 1;
+  U.exportInfo.style.display = bambu ? "" : "none";
+  U.exportInfo.textContent = bambu ? "X2D (0,4-mm-Düsen, Textured PEI): unveränderter Plotter-G-Code im 3MF-Container. Bambu Studio: Vorschau leer, keine Extrusion. WLAN-Versand noch nicht am Drucker getestet; zuerst als Datei senden, Zusatzkalibrierungen deaktivieren." : "";
+}
+function plotThumbnail(res,m) {
+  var cv=document.createElement("canvas"); cv.width=cv.height=512;
+  var c=cv.getContext("2d"), pad=12, s=(512-2*pad)/Math.max(m.bedX,m.bedY);
+  var X=function(x){return pad+x*s;}, Y=function(y){return 512-pad-y*s;};
+  c.fillStyle="#fff";c.fillRect(0,0,512,512);
+  c.strokeStyle="#d0d0d0";c.lineWidth=1;c.strokeRect(X(0),Y(m.bedY),m.bedX*s,m.bedY*s);
+  c.strokeStyle="#999";c.strokeRect(X(m.paperX),Y(m.paperY+m.paperH),m.paperW*s,m.paperH*s);
+  c.strokeStyle="#111";c.lineWidth=Math.max(0.7,s*0.25);c.lineJoin="round";c.lineCap="round";c.beginPath();
+  res.paths.forEach(function(path){if(!path.length)return;c.moveTo(X(path[0].x),Y(path[0].y));for(var i=1;i<path.length;i++)c.lineTo(X(path[i].x),Y(path[i].y));});c.stroke();
+  return Uint8Array.from(atob(cv.toDataURL("image/png").split(",")[1]),function(ch){return ch.charCodeAt(0);});
+}
+function download(name, text, mime) {
+  var url = URL.createObjectURL(new Blob([text], { type: mime || "text/plain" }));
   var a = h("a", { href: url, download: name });
   document.body.appendChild(a);
   a.click();
@@ -2714,6 +2824,7 @@ function saveGcode() {
     return info("Stiftplotter", "Die Berechnung läuft noch. Bitte einen Moment warten und erneut klicken.");
   var m = readMachine();
   var res = result;
+  if (m.bambuExport) { try { BambuExport.validateMachine(m); } catch(e) { return info("Bambu Studio",e.message); } }
   if (Engine.outsideYLimits(res.paths, m)) {
     var range = Engine.reachableY(m);
     return info("Y-Fahrgrenze", Engine.validYLimit(m) ?
@@ -2769,9 +2880,14 @@ function writeFiles(res, m) {
   try { text = Engine.gcodeWrite(res.paths, m, name, VERSION, res.workpiece); } catch(e) { return info("Stiftplotter",e.message); }
   var homing = (m.home && m.pause) ? Engine.gcodeHoming(m, name, VERSION) : null;
   if (homing === null) {
-    download(name + ".gcode", text);
-    setStatus("G-Code erstellt: " + name + ".gcode");
-    info("Stiftplotter", "G-Code erstellt:\n" + name + ".gcode\n\n" +
+    var filename=name+(m.bambuExport?".gcode.3mf":".gcode");
+    if(m.bambuExport) {
+      try { download(filename,BambuExport.build(text,m,res,plotThumbnail(res,m)),"application/vnd.ms-package.3dmanufacturing-3dmodel+xml"); }
+      catch(e) { return info("Bambu Studio",e.message); }
+    } else download(filename,text);
+    setStatus("G-Code erstellt: " + filename);
+    info("Stiftplotter", "G-Code erstellt:\n" + filename + "\n\n" +
+      (m.bambuExport ? "In Bambu Studio über Datei → Projekt öffnen laden. Die 3D-Vorschau bleibt leer, da kein Filament extrudiert wird. Für den ersten Versuch nur an den Druckerspeicher senden; am Drucker Zusatzkalibrierungen deaktivieren und zunächst den Ablauf ohne Halter prüfen.\n\n" : "") +
       (m.home && !m.pause ? "Montagepause enthalten. Auftrag ohne " + holder() + " starten, in der Pause montieren und manuell fortsetzen.\n\n" : "") +
       (m.positionMode ? "Nach dem Positionierumriss erneut Pause: Karte innerhalb des Rechtecks fixieren, dann manuell fortsetzen.\n\n" : "") +
       "Der Browser legt die Datei in deinem Download-Ordner ab.");
