@@ -815,20 +815,63 @@ var Engine = (function () {
     if(paths.length<=4500)return order(paths,mountingTipPosition(p));
     return paths;
   }
-  function rasterUsesCenterline(p) {return p.rasterMethod===2 || (p.rasterMethod!==1 && p.rasterLevels===1);}
+  // 3/4 chamfer distance transform (one pixel = 3 units). Padding is supplied
+  // by the caller so even foreground touching the image border has a boundary.
+  function rasterDistance(a,w,h,allowed) {
+    var s=w+2;
+    for(var y=1;y<=h;y++)for(var x=1;x<=w;x++) {
+      var i=y*s+x;if(allowed&&!allowed[i])continue;
+      a[i]=Math.min(a[i],a[i-1]+3,a[i-s]+3,a[i-s-1]+4,a[i-s+1]+4);
+    }
+    for(var y=h;y>=1;y--)for(var x=w;x>=1;x--) {
+      var i=y*s+x;if(allowed&&!allowed[i])continue;
+      a[i]=Math.min(a[i],a[i+1]+3,a[i+s]+3,a[i+s-1]+4,a[i+s+1]+4);
+    }
+    return a;
+  }
+  // Local thickness at the placed physical scale. First find centres where
+  // a pen-width disk fits, then recover the surrounding wide foreground by
+  // dilation of the centres. Thin extensions remain a separate pixel mask.
+  function rasterSplitWidths(d,scale,penWidth,threshold) {
+    var s=d.w+2,size=s*(d.h+2),distances=new Uint16Array(size),core=new Uint16Array(size),inf=65535;
+    for(var y=0;y<d.h;y++)for(var x=0;x<d.w;x++)if(d.pixels[y*d.w+x]<threshold)distances[(y+1)*s+x+1]=inf;
+    rasterDistance(distances,d.w,d.h);
+    core.fill(inf);
+    // Distances are to pixel centres: subtract half a pixel to approximate the edge.
+    var seedRadius=(penWidth/2+scale/2)*3/scale, seeds=0;
+    for(var y=0;y<d.h;y++)for(var x=0;x<d.w;x++) {
+      var i=(y+1)*s+x+1;
+      if(distances[i]>seedRadius+1e-8){core[i]=0;seeds++;}
+    }
+    if(!seeds)return {thin:d,wide:null};
+    rasterDistance(core,d.w,d.h,distances); // Do not dilate across white gaps.
+    // Recover the perimeter of broad strokes without growing into white areas.
+    var restore=seedRadius+2,thin=new Uint8Array(d.pixels.length),wide=new Uint8Array(d.pixels.length);
+    thin.fill(255);
+    for(var y=0;y<d.h;y++)for(var x=0;x<d.w;x++) {
+      var i=(y+1)*s+x+1,j=y*d.w+x;
+      if(d.pixels[j]>=threshold)continue;
+      if(core[i]<=restore)wide[j]=1;
+      else thin[j]=d.pixels[j];
+    }
+    return {thin:Object.assign({},d,{pixels:thin}),wide:wide};
+  }
+  function rasterUsesCenterline(p) {return p.rasterMethod===2 || (p.rasterMethod!==1 && p.rasterMethod!==3 && p.rasterLevels===1);}
 
   function buildRaster(d,p) {
     if (p.cut) throw new Error("Rasterbilder können nur mit dem Stift gezeichnet werden.");
     var min=p.rasterMin,max=p.rasterMax,threshold=p.rasterThreshold,levels=p.rasterLevels;
-    var minLen=Number.isFinite(p.rasterMinLen)?Math.max(0.05,p.rasterMinLen):0.15, centerline=rasterUsesCenterline(p);
+    var minLen=Number.isFinite(p.rasterMinLen)?Math.max(0.05,p.rasterMinLen):0.15, centerline=rasterUsesCenterline(p), combined=p.rasterMethod===3;
     if ((!centerline && (![min,max,p.rasterAngle].every(Number.isFinite) || min<0.1 || max<min || max>10)) || ![threshold,levels,p.width].every(Number.isFinite) ||
         threshold<1 || threshold>255 || !Number.isInteger(levels) || levels<1 || levels>16 || p.width<=0)
       throw new Error("Rasterbild: gültige Schwelle, Graustufen und Linienabstände (Minimum ≤ Maximum) einstellen.");
     var pl=new Placement(d,p), frame=frameOf(d,p), paths=[], samples=0;
+    var penWidth=Number.isFinite(p.rasterPenWidth)&&p.rasterPenWidth>0?p.rasterPenWidth:0.4;
+    var split=combined?rasterSplitWidths(d,pl.s,penWidth,threshold):null;
     // Jedem Tonwert genau einen Abstand in realen Millimetern zuordnen.
     var tones=new Int8Array(d.pixels.length), present=new Array(levels).fill(false);
     for(var i=0;!centerline&&i<tones.length;i++) {
-      var lum=d.pixels[i], level=lum>=threshold?-1:p.rasterMono?levels-1:Math.min(levels-1,Math.floor((threshold-lum)*levels/threshold));
+      var lum=d.pixels[i], level=lum>=threshold||(combined&&(!split.wide||!split.wide[i]))?-1:p.rasterMono?levels-1:Math.min(levels-1,Math.floor((threshold-lum)*levels/threshold));
       tones[i]=level; if(level>=0)present[level]=true;
     }
     function tone(x,y) {
@@ -878,15 +921,19 @@ var Engine = (function () {
         i=end;row++;
       }
     }
-    if(centerline) paths=rasterCenterlines(d,p,pl,threshold,minLen);
-    else { pass(p.rasterAngle,false); if(p.rasterCross)pass(p.rasterAngle+90,true); }
-    if(p.clip) {
+    var outlines=centerline||combined?rasterCenterlines(combined?split.thin:d,p,pl,threshold,minLen):[];
+    if(!centerline) { pass(p.rasterAngle,false); if(p.rasterCross)pass(p.rasterAngle+90,true); }
+    var fills=paths;
+    function clipPaths(list,minLength) {
+      if(!p.clip)return list;
       var clipped=[];
-      paths.forEach(function(line){clipRect(line,p.paperX+p.margin,p.paperY+p.margin,p.paperX+p.paperW-p.margin,p.paperY+p.paperH-p.margin,clipped);});
-      paths=clipped.filter(function(line){return length(line)>=(centerline?0.001:minLen);});
+      list.forEach(function(line){clipRect(line,p.paperX+p.margin,p.paperY+p.margin,p.paperX+p.paperW-p.margin,p.paperY+p.paperH-p.margin,clipped);});
+      return clipped.filter(function(line){return length(line)>=minLength;});
     }
-    var res={paths:paths,frame:frame,drawLen:0,travelLen:0,seconds:0,liftCount:0,outlinePaths:centerline?paths.length:0,hatchLines:centerline?0:paths.length,
-      outsidePaper:false,outsideBed:false,outsideYLimit:outsideYLimits(paths,p),rasterPenWidth:p.rasterPenWidth};
+    outlines=clipPaths(outlines,0.001);fills=clipPaths(fills,minLen);
+    paths=outlines.concat(fills);
+    var res={paths:paths,frame:frame,drawLen:0,travelLen:0,seconds:0,liftCount:0,outlinePaths:outlines.length,hatchLines:fills.length,
+      outsidePaper:false,outsideBed:false,outsideYLimit:outsideYLimits(paths,p),rasterPenWidth:penWidth};
     paths.forEach(function(line){line.forEach(function(q){
       if(q.x<p.paperX-0.05||q.x>p.paperX+p.paperW+0.05||q.y<p.paperY-0.05||q.y>p.paperY+p.paperH+0.05)res.outsidePaper=true;
       if(q.x< -0.05||q.x>p.bedX+0.05||q.y< -0.05||q.y>p.bedY+0.05)res.outsideBed=true;
@@ -2263,7 +2310,7 @@ var BambuExport = (function () {
 (function () {
 "use strict";
 
-var VERSION = "3.7";
+var VERSION = "3.8";
 var TEXTS = JSON.parse(document.getElementById("texts").textContent);
 var TIPS = TEXTS.tips, GUIDE = TEXTS.guide;
 var ENGINE_SRC = document.getElementById("engine-src").textContent;
@@ -2480,7 +2527,7 @@ function buildUi() {
   U.gTest.style.display = "none";
 
   U.gRaster = group(L, "Rasterbild");
-  U.rasterMethod = rowSel(U.gRaster, "Verarbeitung", "rastermethod", null, ["Automatisch (1 Graustufe = Mittellinien)", "Schraffur (Fotos / Flächen)", "Mittellinien (Strichzeichnung)"], 0);
+  U.rasterMethod = rowSel(U.gRaster, "Verarbeitung", "rastermethod", null, ["Automatisch (1 Graustufe = Mittellinien)", "Schraffur (Fotos / Flächen)", "Mittellinien (Strichzeichnung)", "Kombiniert (Mittellinien + Schraffur)"], 0);
   U.rasterMethod.onchange = function(){paramChanged(true);};
   U.rasterThreshold = rowNum(U.gRaster, "Hintergrundschwelle (1–255)", "rasterthreshold", null, 1, 255, 0, 1, 240);
   U.rasterMono = rowChk(U.gRaster, "Einfarbig (Schrift und Logos)", "rastermono", false, null);
@@ -2490,8 +2537,8 @@ function buildUi() {
   U.rasterMin = rasterRange[0]; U.rasterMax = rasterRange[1];
   U.rasterAngle = rowNum(U.gRaster, "Schraffurwinkel [°]", "rasterangle", null, -180, 180, 0, 5, 45);
   U.rasterCross = rowChk(U.gRaster, "Kreuzschraffur in dunklen Bereichen (+90°)", "rastercross", false, null);
-  U.rasterPenWidth = rowNum(U.gRaster, "Stiftbreite (Vorschau) [mm]", "rasterpenwidth", null, 0.1, 2, 2, 0.1, 0.4);
-  U.gRaster.appendChild(h("div", {cls:"infotxt",text:"Helle Pixel ab der Schwelle und transparente Hintergründe bleiben frei. Mittellinien folgen den Bildstrichen; breite Vollflächen werden dabei vereinfacht. Für Fotos und Flächen Schraffur wählen. 255 erfasst auch fast weiße Pixel. Die Stiftbreite ändert nur die Vorschau, nicht den realen Stift."}));
+  U.rasterPenWidth = rowNum(U.gRaster, "Stiftbreite [mm]", "rasterpenwidth", null, 0.1, 2, 2, 0.1, 0.4);
+  U.gRaster.appendChild(h("div", {cls:"infotxt",text:"Helle Pixel ab der Schwelle und transparente Hintergründe bleiben frei. Mittellinien folgen den Bildstrichen. Kombiniert zeichnet schmale Striche nach und schraffiert breitere Bereiche anhand der Stiftbreite. Für deckende schwarze Flächen den minimalen Linienabstand höchstens so groß wie die Stiftbreite wählen. 255 erfasst auch fast weiße Pixel. Die Stiftbreite entspricht dem verwendeten Stift."}));
   U.gRaster.style.display = "none";
 
   var g4 = group(L, "Zeichenstil");
