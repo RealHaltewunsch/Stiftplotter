@@ -43,6 +43,21 @@ Am Drucker fortsetzen (bei zwei Dateien stattdessen Teil 2 starten) und **neben 
 
 Anstelle einer SVG-Datei kann über **Testmuster laden** ein beschriftetes Raster erzeugt werden. Der Knopf stellt automatisch A5 quer (210 × 148 mm) mit 10 mm Rand ein. Zehn Linienabstände zwischen dem eingestellten Minimum und Maximum und zehn Winkel von 0° bis 45° in 5°-Schritten ergeben 100 Kombinationen. Optional einfache Schraffur, Kreuzschraffur oder beide nebeneinander bzw. übereinander im Vergleich (200 Felder). Die Beschriftungen sind echte einlinige Stiftpfade. Die Matrix füllt den erreichbaren Bereich innerhalb des Rands, unabhängig vom Seitenverhältnis. Vor allen Beschriftungen und Schraffuren wird ein geschlossener Außenrahmen um diese Fläche gezeichnet. Damit lässt sich die Papierposition bereits zu Beginn prüfen. Eine Änderung der Vergleichsauswahl aktualisiert das Muster sofort. Die tatsächlichen Linienabstände bleiben in Millimetern erhalten. Z-Höhen und Geschwindigkeiten sind für alle Felder gleich.
 
+## Positionierplotten (Werkstück/Postkarte)
+
+Im Modus **Positionierplotten** dient ein A5-Träger (Standard quer) als Positionierhilfe. Der Nutzer gibt Werkstückbreite, -höhe, Dicke (Standard 0,30 mm) und gegebenenfalls den Versatz des Werkstücks gegenüber der Mitte des erreichbaren Trägers an. Das Motiv wird auf dem Werkstück positioniert und auf dessen Zeichenrand beschnitten. Die Vorschau zeigt den Umriss blau und das Motiv schwarz.
+
+Der einzelne G-Code-Auftrag führt nacheinander aus:
+1. Homing ohne Stifthalter und Montagepause (wenn Homing aktiviert).
+2. Umriss in Originalgröße auf den Träger zeichnen.
+3. Bett absenken, Werkstückpause.
+4. Postkarte im Stillstand einlegen, innerhalb des Rechtecks fixieren, manuell fortsetzen.
+5. Motiv mit automatisch erhöhten Z-Höhen (Z oben/unten + Postkartendicke) zeichnen.
+
+Es erfolgt kein erneutes Homing und keine Ursprungsverschiebung. Die Z-Werte beziehen sich auf das Trägerpapier. Die Pause mit bereits montiertem Stifthalter und die tatsächliche Kartenstärke vor dem Zeichnen praktisch prüfen. Hände vor dem Fortsetzen aus dem Druckraum nehmen.
+
+---
+
 ## Standard: Eine Datei mit Montagepause
 
 In den Maschineneinstellungen „G28 (Homing) am Anfang“ aktiviert lassen und „Zwei Dateien“ deaktivieren. Die Datei enthält Homing **ohne Halter**, eine Montagehöhe von Z oben + 50 mm (maximal Z256), eine erreichbare XY-Position und den Bambu-Pausenbefehl `M400 U1`. Nach manueller Fortsetzung fährt der erzeugte G-Code zunächst wieder die Montagehöhe und die erreichbare XY-Position an, bevor er zur Fahrhöhe zurückkehrt und plottet.
