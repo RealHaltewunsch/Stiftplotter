@@ -66,6 +66,18 @@ Der Auswurfschacht ist am X2D für die Montage des getesteten Stifthalters geeig
 
 ---
 
+## WLAN-Export für Bambu Studio (X2D)
+
+Unter **Erzeugen / Speichern → Dateiformat** kann alternativ zum normalen `.gcode` das Format **Bambu Studio / X2D (.gcode.3mf)** ausgewählt werden. Es ist für den X2D mit 0,4-mm-Düsen, Textured PEI und einem einzelnen Zeichen- oder Positionierauftrag inklusive Homing vorgesehen. Die Datei enthält den unveränderten Plotter-G-Code samt Prüfsumme, Vorschaubild und minimalen Drucker-Metadaten. PLA ist nur eine formale Materialangabe (0 g); es gibt keine Extrusions- oder Heizbefehle.
+
+1. `.gcode.3mf` speichern und in Bambu Studio über **Datei → Projekt öffnen** laden. Nicht erneut slicen.
+2. Die 3D-Ansicht bleibt mangels Extrusion leer. Die normale Plotter-Vorschau bleibt die Kontrolle der Zeichenwege.
+3. Zunächst nur an den Druckerspeicher senden, nicht unbeaufsichtigt starten. Zusätzliche automatische Kalibrierungen deaktivieren. Den Ablauf zuerst vollständig ohne Stifthalter testen und dabei am Drucker bleiben.
+
+Import und aktivierter Druckknopf wurden mit Bambu Studio 2.9.2.65 geprüft. Die tatsächliche Übertragung und Ausführung auf dem X2D per WLAN sind noch nicht praktisch verifiziert. Der normale `.gcode`-Export bleibt verfügbar und voreingestellt.
+
+---
+
 ## Modus „Schneiden“ (Schleppmesser)
 
 Im Schneidmodus werden nur die **Konturen** des SVG geschnitten (Löcher inklusive, keine Füllung). Innenkonturen werden zuerst geschnitten, der Außenrand zuletzt. Das Programm gleicht den Versatz der Klinge aus (Bögen an Ecken, Überschnitt bei geschlossenen Formen). Typischer Einsatz: Aufkleber aus Vinylfolie mit Trägerpapier („Kiss-Cut“: Folie ganz, Trägerpapier nicht durchschneiden).
