@@ -25,19 +25,25 @@ Das Homing darf **nicht** mit montiertem Stifthalter stattfinden, da der Kopf da
 2. Papier- und Druckbettgröße sowie die Lage der linken unteren Papierecke eintragen. Die **Maschinen-Y-Untergrenze** (Standard 40 mm) und den **Stiftversatz nach vorne** (Standard 40 mm) getrennt prüfen. Positive Versatzwerte bezeichnen eine Spitze vor der Düse, die Umrechnung ist Maschinen-Y = Papier-Y + Versatz. Beim Schneiden ist der Halterversatz separat gespeichert und standardmäßig 0 mm (bitte messen).
 3. Größe, Drehung, Versatz und Zeichenart wählen. In der Vorschau und mit der Simulation das Ergebnis prüfen.
 4. Die notierten Werte bei **Z Stift oben** und **Z Stift unten** (gelbes Feld) eintragen.
-5. „G-Code speichern …“ klicken, die beiden Z-Höhen bestätigen. Es werden zwei Dateien erzeugt:
-   - `…_Teil1_Homing.gcode`
-   - `…_Teil2_Zeichnen.gcode`
-6. Die rote Zone in der Vorschau ist für die Spitze nicht erreichbar (die Grenzlinie selbst ist erlaubt). Die Papierposition wird immer in realen Bettkoordinaten angegeben, die Maschinenkoordinaten werden erst beim G-Code-Export berechnet. „Einpassen“ berücksichtigt sie; bei einer Verletzung wird der Export blockiert, auch wenn das Zuschneiden am Papierrand aus ist. Beide Dateien auf den Drucker bringen (je nach Gerät per USB-Stick, Netzwerk oder Bambu Studio). Je nach Drucker wird eine rohe `.gcode`-Datei eventuell nicht akzeptiert.
+5. „G-Code speichern …“ klicken, die beiden Z-Höhen bestätigen. Standardmäßig wird eine Datei mit Homing und Montagepause erzeugt. Unter „Einstellungen anzeigen“ lassen sich optional zwei getrennte Dateien erzeugen.
+6. Die rote Zone in der Vorschau ist für die Spitze nicht erreichbar (die Grenzlinie selbst ist erlaubt). Die Papierposition wird immer in realen Bettkoordinaten angegeben, die Maschinenkoordinaten werden erst beim G-Code-Export berechnet. „Einpassen“ berücksichtigt sie; bei einer Verletzung wird der Export blockiert, auch wenn das Zuschneiden am Papierrand aus ist. Die G-Code-Datei(en) auf den Drucker bringen (je nach Gerät per USB-Stick, Netzwerk oder Bambu Studio). Je nach Drucker wird eine rohe `.gcode`-Datei eventuell nicht akzeptiert.
 
-### 4. Teil 1 ausführen (Homing, **ohne** Stifthalter)
-Teil 1 starten. Der Drucker referenziert sich, das Bett fährt anschließend ein Stück nach unten und der Kopf fährt ohne Halter in die Mitte des erreichbaren XY-Bereichs. Warten, bis der Vorgang beendet ist.
+### 4. Auftrag starten (Homing, **ohne** Stifthalter)
+Den Auftrag starten. Der Drucker referenziert sich, das Bett fährt auf Montagehöhe (Z oben + 50 mm) und der Kopf fährt ohne Halter in den erreichbaren XY-Bereich. Die Firmware pausiert und parkt am Auswurfschacht. Bei der optionalen Zwei-Datei-Variante startet hier nur Teil 1. Auf vollständigen Stillstand warten.
 
 ### 5. Stifthalter montieren
-Stifthalter mit Stift anbringen, **ohne** den Kopf per Hand stark zu verschieben. Papier prüfen. Stift und Halter auf festen Sitz prüfen.
+Stifthalter mit Stift im Stillstand am Auswurfschacht anbringen, **ohne** den Kopf per Hand stark zu verschieben. Papier prüfen. Stift und Halter auf festen Sitz prüfen.
 
-### 6. Teil 2 ausführen (Zeichnen, **mit** Stifthalter)
-Teil 2 starten und **neben dem Drucker bleiben**, Finger am Stopp-Knopf. Beim ersten Mal zuerst eine kleine, einfache Zeichnung testen. Zeichnet der Stift nicht: „Z Stift unten“ in Schritten von 0,2 mm verringern. Drückt oder kratzt er: erhöhen.
+### 6. Auftrag fortsetzen (Zeichnen, **mit** Stifthalter)
+Am Drucker fortsetzen (bei zwei Dateien stattdessen Teil 2 starten) und **neben dem Drucker bleiben**, Finger am Stopp-Knopf. Beim ersten Mal zuerst eine kleine, einfache Zeichnung testen. Zeichnet der Stift nicht: „Z Stift unten“ in Schritten von 0,2 mm verringern. Drückt oder kratzt er: erhöhen.
+
+---
+
+## Standard: Eine Datei mit Montagepause
+
+In den Maschineneinstellungen „G28 (Homing) am Anfang“ aktiviert lassen und „Zwei Dateien“ deaktivieren. Die Datei enthält Homing **ohne Halter**, eine Montagehöhe von Z oben + 50 mm (maximal Z256), eine erreichbare XY-Position und den Bambu-Pausenbefehl `M400 U1`. Nach manueller Fortsetzung fährt der erzeugte G-Code zunächst wieder die Montagehöhe und die erreichbare XY-Position an, bevor er zur Fahrhöhe zurückkehrt und plottet.
+
+Der Auswurfschacht ist am X2D für die Montage des getesteten Stifthalters geeignet. Nur bei vollständigem Stillstand montieren und vor dem Fortsetzen Hände aus dem Druckraum nehmen. Bei anderen Haltern oder einer anderen Firmware die Freigängigkeit separat prüfen; die Zwei-Datei-Variante bleibt verfügbar. Im Schneidemodus sind weiterhin zwei Dateien voreingestellt, da der Klingenhalter nicht auf dieselbe Weise überprüft wurde.
 
 ---
 

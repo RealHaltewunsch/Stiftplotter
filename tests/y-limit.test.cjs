@@ -71,7 +71,42 @@ test('build detects forbidden region after placement and after knife compensatio
   assert.throws(()=>E.gcodeWrite(cut.paths,{...machine,cut:true},'test','test'), /Y-Untergrenze/);
 });
 
-test('rejects homing and plotting in one file until a safe mounting pause is supported',()=>{
-  assert.throws(()=>E.gcodeWrite([[pt(20,0),pt(20,10)]],{...machine,pause:false},'test','test'),/Homing nur getrennt/);
-  assert.doesNotMatch(E.gcodeWrite([[pt(20,0),pt(20,10)]],{...machine,home:false,pause:false},'test','test'),/^G28/m);
+test('single-file job homes, lowers at least 50 mm, pauses and resumes before plotting', () => {
+  const paths = [[pt(20,0),pt(20,10)]];
+  const g = E.gcodeWrite(paths,{...machine,pause:false},'test','test');
+  const lines = g.split('\n');
+  const home = lines.findIndex(l=>l.startsWith('G28 '));
+  const lower = lines.findIndex(l=>l.startsWith('G1 Z65.000 '));
+  const pause = lines.findIndex(l=>l.startsWith('M400 U1 '));
+  const resumePos = lines.findIndex((l,i)=>i>pause && l.startsWith('G1 X128.000 Y148.000 '));
+  const lift = lines.findIndex((l,i)=>i>pause && l.startsWith('G1 Z15.000 '));
+  const firstPoint = lines.findIndex(l=>l.startsWith('G1 X20.000 Y40.000 '));
+  assert.ok(home >= 0 && home < lower && lower < pause && pause < resumePos && resumePos < lift && lift < firstPoint);
+  assert.equal(lines.filter(l=>l.startsWith('G28 ')).length,1);
+  assert.equal(lines.filter(l=>l.startsWith('M400 U1 ')).length,1);
+  assert.ok(ys(g).every(y=>y>=40 && y<=256));
+  assert.doesNotMatch(g,/^G92/m);
+});
+test('single-file pause enforces maximum montage Z and only runs with homing', () => {
+  const paths = [[pt(20,0),pt(20,10)]];
+  assert.throws(()=>E.gcodeWrite(paths,{...machine,pause:false,zUp:206.1},'test','test'), /Montagehöhe/);
+  const g = E.gcodeWrite(paths,{...machine,pause:false,zUp:206},'test','test');
+  assert.match(g,/^G1 Z256.000 /m);
+  assert.doesNotMatch(E.gcodeWrite(paths,{...machine,home:false,pause:false},'test','test'), /^G28|^M400 U1/m);
+  assert.doesNotMatch(E.gcodeWrite(paths,machine,'test','test'), /^G28|^M400 U1/m);
+  assert.doesNotMatch(E.gcodeHoming(machine,'test','test'), /^M400 U1/m);
+});
+test('single-file montage pause is the new default for drawing, old preference key does not force two files', () => {
+  const keys = html.match(/var MODEKEYS = \{[^\n]+\};/)[0];
+  const defaults = html.match(/var MODE_DEFAULTS = \{[\s\S]*?\n\};/)[0];
+  const settingKey = html.match(/function settingKey\(k, selectedMode\) \{[\s\S]*?\n\}/)[0];
+  const prefs = new Function(keys + '\n' + defaults + '\n' + settingKey + '\nreturn { MODE_DEFAULTS, settingKey };')();
+  assert.equal(prefs.MODE_DEFAULTS.draw.home,true);
+  assert.equal(prefs.MODE_DEFAULTS.draw.pause,false);
+  assert.equal(prefs.settingKey('pause','draw'),'draw.splitFiles');
+  assert.equal(prefs.MODE_DEFAULTS.cut.pause,true);
+  assert.equal(prefs.settingKey('pause','cut'),'cut.pause');
+  const g=E.gcodeWrite([[pt(0,0),pt(1,1)]],{...machine, ...prefs.MODE_DEFAULTS.draw},'test','test');
+  assert.match(g,/^M400 U1 ; Montagepause/m);
+  assert.doesNotMatch(g,/EXPERIMENTELL/);
 });
