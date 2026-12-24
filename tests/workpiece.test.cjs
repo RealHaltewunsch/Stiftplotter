@@ -39,6 +39,17 @@ test('one file: homing, montage pause, guide on carrier, second pause, compensat
   assert.ok(Number(l[pauses[1]+1].match(/P(\d+)/)[1])>0);
 
   assert.ok(pauses[0]<phase1&&phase1<pauses[1]&&pauses[1]<phase2);
+  for(const [pause,phase,high,up,down] of [[pauses[0],phase1,'65.000','15.000','10.000'],[pauses[1],phase2,'65.300','15.300','10.300']]){
+    const first=l.findIndex((x,i)=>i>phase && /; erster Zeichenpunkt bei konstantem Z$/.test(x));
+    const approach=l.findIndex((x,i)=>i>phase && x.startsWith('G1 Z'+up+' '));
+    const land=l.findIndex((x,i)=>i>phase && x.startsWith('G1 Z'+down+' '));
+    const draw=l.findIndex((x,i)=>i>land && /^G1 X/.test(x));
+    assert.ok(phase<first&&first<approach&&approach<land&&land<draw);
+    assert.deepEqual(l.slice(pause+1,first).filter(x=>/^G1 Z/.test(x)).map(x=>x.match(/Z(\d+\.\d+)/)[1]),[high]);
+    assert.ok(l.slice(first,approach).some(x=>/^M400 ; erster XY-Punkt erreicht/.test(x)));
+    assert.ok(l.slice(land,draw).some(x=>/^M400 ; erste Z-Annaeherung abschliessen/.test(x)));
+  }
+
   assert.match(l.slice(phase1,pauses[1]).join('\n'),/^G1 X51.000 Y61.500 /m);
   assert.match(l.slice(phase1,pauses[1]).join('\n'),/^G1 Z10.000 /m);
   assert.match(l.slice(phase1,pauses[1]).join('\n'),/^G1 Z65.300 /m);

@@ -1843,7 +1843,7 @@ var Engine = (function () {
     var plotM = m.positionMode ? validateWorkpiece(m,workpiece) : m;
     if (outsideYLimits(paths, m))
       throw new Error("Fahrbahn außerhalb der erreichbaren Papier-Y-Grenzen (Maschinen-Y-Untergrenze/Obergrenze oder Versatz ungültig).");
-    if (m.home && !m.pause && !validPauseZ(m))
+    if (m.home && !validPauseZ(m))
       throw new Error("Montagehöhe (Z oben + 50 mm) überschreitet Z256 mm.");
     var g = [];
     var now = new Date();
@@ -1861,18 +1861,22 @@ var Engine = (function () {
     g.push("G90 ; absolut");
     if (m.home && m.pause) {
       g.push("; TEIL 2 - kein G28: der Drucker muss mit Teil 1 referenziert sein, der " + TH + " ist montiert.");
-      g.push("; Start in der Wechselhoehe von Teil 1, danach faehrt Z auf '" + TL + " oben', erst dann beginnt die Bewegung in XY.");
+      g.push("; Ersten Zeichnungspunkt mit abgesenktem Bett anfahren, erst dort Z annaehern.");
+      g.push("G1 Z" + f3(pauseZ(m)) + " F" + Fd(m.fZ) + " ; Wechselabstand von Teil 1");
+      g.push("M400 ; Z-Bewegung abschliessen");
     } else if (m.home) {
       var pos = mountingPosition(m), zChange = pauseZ(m);
       g.push("; Start OHNE " + TH + ". Erst in der Montagepause montieren.");
       g.push("G28 ; Homing ohne Halter");
       g.push("G1 Z" + f3(zChange) + " F" + Fd(m.fZ) + " ; Montagehoehe, 50 mm zusaetzlich zu Z oben");
+      g.push("M400 ; Z-Bewegung abschliessen");
       g.push("G1 X" + C(pos.x) + " Y" + C(pos.y) + " F" + Fd(m.fTravel) + " ; Montageposition vor Firmware-Pause");
       g.push("M400 ; vorherige Bewegungen abschliessen");
       g.push("M400 U1 ; Montagepause - " + TH + " erst im Stillstand montieren und manuell fortsetzen");
       g.push("; Firmware kann beim Pausieren/Fortsetzen eigene Bewegungen ausfuehren.");
       g.push("G90 ; nach Pause absolute Koordinaten");
       g.push("G1 Z" + f3(zChange) + " F" + Fd(m.fZ) + " ; Montageabstand erneut anfahren");
+      g.push("M400 ; Z-Bewegung abschliessen");
       g.push("G1 X" + C(pos.x) + " Y" + C(pos.y) + " F" + Fd(m.fTravel) + " ; erreichbare Position vor Z-Absenkung");
       g.push("M400 ; XY-Bewegung abschliessen");
     } else {
@@ -1880,20 +1884,22 @@ var Engine = (function () {
     }
     if (m.positionMode) {
       g.push("; PHASE 1 - Positionierumriss auf Traegerpapier");
-      emitPlotPaths(g, workpiece.guidePaths, m, TL);
+      emitPlotPaths(g, workpiece.guidePaths, m, TL, m.home);
       var changeZ = pauseZ(plotM), park = mountingPosition(m);
       g.push("G1 Z" + f3(changeZ) + " F" + Fd(m.fZ) + " ; Platz zum Einlegen des Werkstuecks");
+      g.push("M400 ; Z-Bewegung abschliessen");
       g.push("G1 X" + C(park.x) + " Y" + C(park.y) + " F" + Fd(m.fTravel) + " ; erreichbare Position vor Pause");
       g.push("M400 ; vorherige Bewegungen abschliessen");
       g.push("M400 U1 ; Werkstueckpause - Postkarte exakt in das Rechteck einlegen und fixieren");
       g.push("G90 ; nach Pause absolute Koordinaten");
       g.push("G1 Z" + f3(changeZ) + " F" + Fd(m.fZ) + " ; Wechselabstand wieder anfahren");
+      g.push("M400 ; Z-Bewegung abschliessen");
       g.push("G1 X" + C(park.x) + " Y" + C(park.y) + " F" + Fd(m.fTravel) + " ; erreichbare Position vor Z-Absenkung");
       g.push("M400 ; XY-Bewegung abschliessen");
       g.push("; PHASE 2 - Motiv; Z-Korrektur fuer Postkartendicke " + f3(m.cardThickness) + " mm");
-      emitPlotPaths(g, workpiece.motifPaths, plotM, TL);
+      emitPlotPaths(g, workpiece.motifPaths, plotM, TL, true);
     } else {
-      emitPlotPaths(g, paths, m, TL);
+      emitPlotPaths(g, paths, m, TL, m.home);
     }
     g.push("G1 Z" + f3(plotM.zUp + 10) + " F" + Fd(m.fZ));
     g.push("G1 X" + C(m.bedX / 2) + " Y" + C(Math.max(m.yMin, m.bedY - 10)) + " F" + Fd(m.fTravel) + " ; parken");
@@ -1903,10 +1909,15 @@ var Engine = (function () {
     return withProgress(g,timing.seconds).join("\n") + "\n";
   }
 
-  function emitPlotPaths(g, paths, m, TL) {
+  function emitPlotPaths(g, paths, m, TL, atChangeHeight) {
     var slow = Math.min(1.0, m.zUp - m.zDown);
     if (m.accel > 0) g.push("M204 S" + Fd(m.accel) + " ; Beschleunigung");
-    g.push("G1 Z" + f3(m.zUp) + " F" + Fd(m.fZ) + " ; " + TL + " hoch");
+    // After a pause (or separate homing), keep the bed at change height
+    // until the first XY target is reached. Without homing, first establish Z up.
+    if (!atChangeHeight) {
+      g.push("G1 Z" + f3(m.zUp) + " F" + Fd(m.fZ) + " ; " + TL + " hoch");
+      g.push("M400 ; Z-Bewegung abschliessen");
+    }
 
     var down = false, cx = -1e9, cy = -1e9;
     for (var i = 0; i < paths.length; i++) {
@@ -1915,9 +1926,14 @@ var Engine = (function () {
       var joined = down && Math.abs(x0 - cx) < JoinTol && Math.abs(y0 - cy) < JoinTol;
       if (!joined) {
         if (down) g.push("G1 Z" + f3(m.zUp) + " F" + Fd(m.fZ));
-        g.push("G1 X" + C(x0) + " Y" + C(y0) + " F" + Fd(m.fTravel));
+        g.push("G1 X" + C(x0) + " Y" + C(y0) + " F" + Fd(m.fTravel) + (i===0 ? " ; erster Zeichenpunkt bei konstantem Z" : ""));
+        if (i===0) {
+          g.push("M400 ; erster XY-Punkt erreicht, erst jetzt Z annaehern");
+          if (atChangeHeight) g.push("G1 Z" + f3(m.zUp) + " F" + Fd(m.fZ) + " ; " + TL + " hoch");
+        }
         if (m.zUp - m.zDown > slow + 0.001) g.push("G1 Z" + f3(m.zDown + slow) + " F" + Fd(m.fZ));
         g.push("G1 Z" + f3(m.zDown) + " F" + Fd(m.fLand) + " ; langsam absetzen");
+        if (i===0) g.push("M400 ; erste Z-Annaeherung abschliessen");
         down = true;
       }
       for (var k = 1; k < p.length; k++) {
@@ -1931,6 +1947,7 @@ var Engine = (function () {
   /** Teil 1: Homing ohne Halter, dann Wechselhoehe und sichere XY-Montageposition (kein M84). */
   function gcodeHoming(m, label, version) {
     if (!validYLimit(m)) throw new Error("Ungültige Y-Untergrenze oder ungültiger Spitzenversatz.");
+    if (!validPauseZ(m)) throw new Error("Montagehöhe (Z oben + 50 mm) überschreitet Z256 mm.");
     var now = new Date();
     var g = [];
     var TH = m.cut ? "Klingenhalter" : "Stifthalter";
@@ -1940,7 +1957,8 @@ var Engine = (function () {
     g.push("G21 ; mm");
     g.push("G90 ; absolut");
     g.push("G28 ; Homing");
-    g.push("G1 Z" + f3(m.zDown + 50) + " F" + Fd(m.fZ) + " ; Bett 50 mm weiter nach unten: Platz fuer den " + TH);
+    g.push("G1 Z" + f3(pauseZ(m)) + " F" + Fd(m.fZ) + " ; Bett 50 mm weiter als Z oben nach unten: Platz fuer den " + TH);
+    g.push("M400 ; Z-Bewegung abschliessen");
     var pos = mountingPosition(m);
     g.push("G1 X" + C(pos.x) + " Y" + C(pos.y) + " F" + Fd(m.fTravel) + " ; Montageposition ohne Halter");
     g.push("M400 ; warten bis fertig");
@@ -2602,7 +2620,7 @@ var BambuExport = (function () {
 (function () {
 "use strict";
 
-var VERSION = "3.13";
+var VERSION = "3.14";
 var TEXTS = JSON.parse(document.getElementById("texts").textContent);
 var TIPS = TEXTS.tips, GUIDE = TEXTS.guide;
 var ENGINE_SRC = document.getElementById("engine-src").textContent;
@@ -3574,7 +3592,7 @@ function saveGcode() {
   if (m.positionMode) {
     try { Engine.validateWorkpiece(m,res.workpiece); } catch(e) { return info("Positionierplotten",e.message); }
   }
-  if (m.home && !m.pause && !Engine.validPauseZ(m))
+  if (m.home && !Engine.validPauseZ(m))
     return info("Montagepause", "Die Montagehöhe (Z oben + 50 mm) muss bei maximal Z256 mm liegen. Bitte Z-Höhen prüfen.");
   return checkZ(m).then(function (ok) {
     if (!ok) return;

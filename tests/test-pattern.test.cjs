@@ -106,8 +106,9 @@ test('closed outer frame is the first plotted path in every comparison mode, inc
     const lines=code.split('\n').filter(l=>!l.startsWith('M73 ')), firstLower=lines.findIndex(l=>l.includes('; langsam absetzen'));
     const move=(pt,feed)=>`G1 X${pt.x.toFixed(3)} Y${(pt.y+params.yOffset).toFixed(3)} F${feed}`;
     assert.ok(firstLower>0);
-    assert.equal(lines.slice(0,firstLower).filter(l=>l.startsWith('G1 X')).at(-1),move(corners[0],params.fTravel));
-    assert.deepEqual(lines.slice(firstLower+1,firstLower+5),[...corners.slice(1),corners[0]].map(pt=>move(pt,params.fDraw)));
-    assert.match(lines[firstLower+5],/^G1 Z/,'frame is closed before the next pen path');
+    assert.equal(lines.slice(0,firstLower).filter(l=>l.startsWith('G1 X')).at(-1).split(' ;')[0],move(corners[0],params.fTravel));
+    assert.match(lines[firstLower+1],/^M400 ; erste Z-Annaeherung abschliessen/);
+    assert.deepEqual(lines.slice(firstLower+2,firstLower+6),[...corners.slice(1),corners[0]].map(pt=>move(pt,params.fDraw)));
+    assert.match(lines[firstLower+6],/^G1 Z/,'frame is closed before the next pen path');
   }
 });

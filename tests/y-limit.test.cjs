@@ -81,7 +81,16 @@ test('single-file job homes, lowers at least 50 mm, pauses and resumes before pl
   const resumePos = lines.findIndex((l,i)=>i>pause && l.startsWith('G1 X128.000 Y148.000 '));
   const lift = lines.findIndex((l,i)=>i>pause && l.startsWith('G1 Z15.000 '));
   const firstPoint = lines.findIndex(l=>l.startsWith('G1 X20.000 Y40.000 '));
-  assert.ok(home >= 0 && home < lower && lower < pause && pause < resumePos && resumePos < lift && lift < firstPoint);
+  assert.ok(home >= 0 && home < lower && lower < pause && pause < resumePos && resumePos < firstPoint && firstPoint < lift);
+  const afterPause=lines.slice(pause+1,firstPoint+1).filter(l=>/^G1 Z/.test(l));
+  assert.equal(afterPause.length,1);
+  assert.match(afterPause[0],/^G1 Z65\.000 /);
+  assert.ok(lines.slice(pause,firstPoint).some(l=>l==="M400 ; Z-Bewegung abschliessen"));
+  assert.ok(lines.slice(firstPoint,lift).some(l=>/^M400 ; erster XY-Punkt erreicht/.test(l)));
+  const land=lines.findIndex((l,i)=>i>lift && /^G1 Z10\.000 /.test(l));
+  const draw=lines.findIndex((l,i)=>i>land && /^G1 X20\.000 Y50\.000 /.test(l));
+  assert.ok(lift<land&&land<draw);
+  assert.ok(lines.slice(land,draw).some(l=>/^M400 ; erste Z-Annaeherung abschliessen/.test(l)));
   assert.equal(lines.filter(l=>l.startsWith('G28 ')).length,1);
   assert.equal(lines.filter(l=>l.startsWith('M400 U1 ')).length,1);
   assert.ok(ys(g).every(y=>y>=40 && y<=256));
@@ -109,4 +118,30 @@ test('single-file montage pause is the new default for drawing, old preference k
   const g=E.gcodeWrite([[pt(0,0),pt(1,1)]],{...machine, ...prefs.MODE_DEFAULTS.draw},'test','test');
   assert.match(g,/^M400 U1 ; Montagepause/m);
   assert.doesNotMatch(g,/EXPERIMENTELL/);
+});
+
+test('separate homing files use the same change height; drawing part reaches XY before Z approach', () => {
+  const paths=[[pt(20,0),pt(20,10)]];
+  const home=E.gcodeHoming(machine,'test','test').split('\n');
+  const g=E.gcodeWrite(paths,machine,'test','test').split('\n');
+  const first=g.findIndex(l=>/^G1 X20\.000 Y40\.000 /.test(l));
+  const z=g.findIndex(l=>/^G1 Z15\.000 /.test(l));
+  assert.ok(first>0&&z>first);
+  assert.deepEqual(g.slice(0,first).filter(l=>/^G1 Z/.test(l)).map(l=>l.match(/Z(\d+\.\d+)/)[1]),['65.000']);
+  assert.ok(g.slice(first,z).some(l=>/^M400 /.test(l)));
+  assert.match(home.join('\n'),/^G1 Z65\.000 /m);
+  assert.throws(()=>E.gcodeHoming({...machine,zUp:207},'test','test'),/Montagehöhe/);
+  assert.throws(()=>E.gcodeWrite(paths,{...machine,zUp:207},'test','test'),/Montagehöhe/);
+});
+test('without homing, first establish travel height, finish XY then lower before drawing',()=>{
+  const g=E.gcodeWrite([[pt(20,0),pt(20,10)]],{...machine,home:false,pause:false},'test','test').split('\n');
+  const moves=g.filter(l=>/^G1 |^M400 /.test(l));
+  assert.match(moves[0],/^G1 Z15\.000 /);
+  assert.match(moves[1],/^M400 /);
+  assert.match(moves[2],/^G1 X20\.000 Y40\.000 /);
+  assert.match(moves[3],/^M400 /);
+  assert.match(moves[4],/^G1 Z11\.000 /);
+  assert.match(moves[5],/^G1 Z10\.000 /);
+  assert.match(moves[6],/^M400 /);
+  assert.match(moves[7],/^G1 X20\.000 Y50\.000 /);
 });

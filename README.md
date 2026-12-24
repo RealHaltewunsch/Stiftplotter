@@ -80,7 +80,7 @@ Es erfolgt kein erneutes Homing und keine Ursprungsverschiebung. Die Z-Werte bez
 
 ## Standard: Eine Datei mit Montagepause
 
-In den Maschineneinstellungen „G28 (Homing) am Anfang“ aktiviert lassen und „Zwei Dateien“ deaktivieren. Die Datei enthält Homing **ohne Halter**, eine Montagehöhe von Z oben + 50 mm (maximal Z256), eine erreichbare XY-Position und den Bambu-Pausenbefehl `M400 U1`. Nach manueller Fortsetzung fährt der erzeugte G-Code zunächst wieder die Montagehöhe und die erreichbare XY-Position an, bevor er zur Fahrhöhe zurückkehrt und plottet.
+In den Maschineneinstellungen „G28 (Homing) am Anfang“ aktiviert lassen und „Zwei Dateien“ deaktivieren. Die Datei enthält Homing **ohne Halter**, eine Montagehöhe von Z oben + 50 mm (maximal Z256), eine erreichbare XY-Position und den Bambu-Pausenbefehl `M400 U1`. Nach manueller Fortsetzung stellt der G-Code zunächst die Montagehöhe wieder her und fährt bei unverändert abgesenktem Bett über den ersten Zeichenpunkt. Ein `M400` stellt sicher, dass die XY-Fahrt abgeschlossen ist, bevor sich der Stift ausschließlich in Z dem Papier nähert. Erst nach vollständigem Absetzen beginnt der erste Strich. Dieselbe Reihenfolge gilt nach der Werkstückpause und beim Start der zweiten Datei.
 
 Der Auswurfschacht ist am X2D für die Montage des getesteten Stifthalters geeignet. Nur bei vollständigem Stillstand montieren und vor dem Fortsetzen Hände aus dem Druckraum nehmen. Bei anderen Haltern oder einer anderen Firmware die Freigängigkeit separat prüfen; die Zwei-Datei-Variante bleibt verfügbar. Im Schneidemodus sind weiterhin zwei Dateien voreingestellt, da der Klingenhalter nicht auf dieselbe Weise überprüft wurde.
 
