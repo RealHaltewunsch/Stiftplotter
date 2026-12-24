@@ -50,3 +50,10 @@ test('raster path optimization is reflected in actual G-code, with disconnected 
   const work=E.build(d,card);assert.equal(work.paths[0],work.workpiece.guidePaths[0]);
   assert.equal((E.gcodeWrite(work.paths,card,'card','3.11',work.workpiece).match(/^M400 U1/gm)||[]).length,2);
 });
+test('default retrace distance is twice the default shortest raster line (0.30 mm)',()=>{
+  assert.match(html,/U\.rasterMinLen = rowNum\([^\n]+, 0\.15\);/);
+  assert.match(html,/U\.maxRetrace=rowNum\([^\n]+,0\.30\);/);
+  const defaults={...p,maxRetrace:undefined};
+  assert.equal(opt([l([0,0],[4,0]),l([2,0],[2,.25])],defaults).length,1);
+  assert.equal(opt([l([0,0],[4,0]),l([2,0],[2,.4])],defaults).length,2);
+});
