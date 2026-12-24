@@ -406,23 +406,35 @@ var Engine = (function () {
     var bd = new Boundary(cell);
     var drawn = new Boundary(cell);
     var k, i, j;
-    for (i = 0; i < black.polys.length; i++) { bd.addPolygon(black.polys[i]); drawn.addPolygon(black.polys[i]); }
+    var xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity;
+    for (i = 0; i < black.polys.length; i++) {
+      bd.addPolygon(black.polys[i]); drawn.addPolygon(black.polys[i]);
+      for (var pt of black.polys[i]) {
+        xmin=Math.min(xmin,pt.x);xmax=Math.max(xmax,pt.x);
+        ymin=Math.min(ymin,pt.y);ymax=Math.max(ymax,pt.y);
+      }
+    }
+    // No point inside the original shape can be farther from its boundary
+    // than half the smaller bounding-box dimension. Offset polygons can
+    // invert after collapse; never keep growing those spurious rings.
+    var maxInset=Math.min(xmax-xmin,ymax-ymin)/2;
     for (i = 0; i < whites.length; i++) for (j = 0; j < whites[i].polys.length; j++) bd.addPolygon(whites[i].polys[j]);
 
     // ---- 1. Ringe nach innen
     var levels = [];
     for (k = 0; k <= 400; k++) {
       var de = k === 0 ? 0.05 * pitch : k * pitch;
+      if(de>maxInset+1e-8)break;
       var lv = { D: de, pieces: [] };
       var emit = [];
       var loops = offShape(black.polys, black.evenOdd, -de);
       for (i = 0; i < loops.length; i++)
-        pieces(loops[i], de, pitch, black, whites, -1, bd, lv.pieces, k > 0 ? emit : null);
+        pieces(loops[i], de, pitch, black, whites, bd, lv.pieces, k > 0 ? emit : null);
       for (var wi = 0; wi < whites.length; wi++) {
         var w = whites[wi];
         var wl = offShape(w.polys, w.evenOdd, de);
         for (i = 0; i < wl.length; i++)
-          pieces(wl[i], de, pitch, black, whites, wi, bd, lv.pieces, emit);
+          pieces(wl[i], de, pitch, black, whites, bd, lv.pieces, emit);
       }
       for (i = 0; i < emit.length; i++) {
         var sp = simplify(emit[i], simp);
@@ -487,7 +499,7 @@ var Engine = (function () {
   }
 
   /** Gueltige Teile einer versetzten Kontur als dichte Linienstuecke sammeln. */
-  function pieces(loop, d, pitch, black, whites, own, bd, all, emit) {
+  function pieces(loop, d, pitch, black, whites, bd, all, emit) {
     var n = loop.length;
     if (n < 3) return;
     var ok = new Array(n);
@@ -495,8 +507,7 @@ var Engine = (function () {
     var r = d * 0.97;
     for (var i = 0; i < n; i++) {
       var v = loop[i];
-      var good = true;
-      if (own >= 0) good = inside(black.polys, black.evenOdd, v.x, v.y);
+      var good = inside(black.polys, black.evenOdd, v.x, v.y);
       if (good)
         for (var w = 0; w < whites.length; w++) {
           if (inside(whites[w].polys, whites[w].evenOdd, v.x, v.y)) { good = false; break; }
