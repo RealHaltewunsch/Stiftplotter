@@ -1,0 +1,12 @@
+const {test}=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const path=require('node:path');const L=require('../etiketten.js');
+const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');const E=new Function(html.match(/<script type="text\/plain" id="engine-src">([\s\S]*?)<\/script>/)[1]+'\nreturn Engine;')();
+test('80x40 label reserves exactly 20mm at left; default objects fit usable portion',()=>{
+ const g=L.geometry(80,40,20);assert.equal(g.cx,50);assert.equal(g.usable,60);for(const o of L.defaultPositions(g)){assert(o.x-o.size/2>=22);assert(o.x+o.size/2<=78);assert(o.y-o.size/2>=2);assert(o.y+o.size/2<=38);}
+});
+test('EPS parser rejects unsupported content instead of executing it',()=>{assert.throws(()=>L.parseEPS(new TextEncoder().encode('%!PS\n(unknown) print').buffer),/EPS-Vorlage/);});
+test('bundled EPS icon selection has all sixteen vector motifs and finite bounds',()=>{const {icons}=JSON.parse(fs.readFileSync(path.join(__dirname,'../weihnachtsmotive.json')));assert.equal(icons.length,16);assert.equal(new Set(icons.map(x=>x.name)).size,16);for(const i of icons){assert(i.box.every(Number.isFinite));assert(i.box[2]>0&&i.box[3]>0);assert(i.paths.length);assert(i.paths.every(p=>/^M[\d.-]/.test(p)&&!/[^MLCZ\d.\s+e-]/i.test(p)));assert.match(L.iconTransform(i,{x:26,y:6,size:8}),/^translate\(26 6\) scale\(/);}});
+test('label-sized viewbox maintains the 20mm gap through real workpiece placement and G-code',()=>{
+ const d={minX:0,maxX:80,minY:0,maxY:40,shapes:[{fill:0,stroke:true,contours:[{closed:false,pts:[{x:22,y:2},{x:78,y:38}]}]}]};
+ const p={positionMode:true,bedX:256,bedY:256,yMin:40,yOffset:40,paperX:20,paperY:0,paperW:210,paperH:148,margin:0,cardW:80,cardH:40,cardThickness:.3,cardOffX:0,cardOffY:0,zUp:15,zDown:10,fDraw:1200,fTravel:6000,fZ:1200,fLand:600,accel:800,home:true,pause:false,cut:false,width:80,rot:0,offU:0,offV:0,mirror:false,clip:true,outlineFills:true,drawStrokes:true,hatch:false,contour:false,thick:0,simplify:0,minLen:.15};
+ const r=E.build(d,p),c=r.workpiece.card;assert.deepEqual(c,{x:85,y:54,w:80,h:40});assert.equal(r.workpiece.motifPaths.length,1);const pts=r.workpiece.motifPaths.flat();assert.equal(Math.min(...pts.map(pt=>pt.x)),107);assert.equal(Math.max(...pts.map(pt=>pt.x)),163);assert(pts.every(pt=>pt.x>=c.x+20));assert(!r.outsideYLimit);const g=E.gcodeWrite(r.paths,p,'label','test',r.workpiece);assert.equal((g.match(/^M400 U1/gm)||[]).length,2);
+});

@@ -2519,6 +2519,16 @@ var SvgLoader = (function () {
     if (!(W() > 0) && !(H() > 0)) throw new Error("Das Design hat keine Ausdehnung.");
     if (!(W() > 0)) { var hh = H(); des.minX -= hh * 0.5; des.maxX += hh * 0.5; }
     if (!(H() > 0)) { var ww = W(); des.minY -= ww * 0.5; des.maxY += ww * 0.5; }
+    // A plotter label specifies its real workpiece frame, including empty margins.
+    if (attr(root, "data-plotter-layout") === "label") {
+      var vb = numbers(attr(root, "viewBox")), left = Number(attr(root, "data-plotter-left"));
+      if (vb.length !== 4 || vb[0] !== 0 || vb[1] !== 0 || !vb.every(Number.isFinite) ||
+          vb[2] < 10 || vb[3] < 10 || vb[2] > 256 || vb[3] > 256 || !Number.isFinite(left) || left < 0 || left >= vb[2] ||
+          des.minX < left - 1e-6 || des.minY < -1e-6 || des.maxX > vb[2] + 1e-6 || des.maxY > vb[3] + 1e-6)
+        throw new Error("Ungültiger Etikettenrahmen oder Motiv außerhalb des nutzbaren Bereichs.");
+      des.minX = 0; des.minY = 0; des.maxX = vb[2]; des.maxY = vb[3];
+      des.labelLayout = {w:vb[2],h:vb[3],left:left};
+    }
     des.w = W(); des.h = H();
     return des;
   }
@@ -2809,6 +2819,7 @@ function buildUi() {
   ]));
   U.btnTest = btn("Testmuster laden", loadTestPattern, "wide");
   g1.appendChild(U.btnTest);
+  g1.appendChild(btn("Etiketten-Editor …", function () { saveSettings(); location.href = "etiketten.html"; }, "wide"));
   U.lblSvg = h("div", { cls: "infotxt", text: "Kein Design geladen.", style: "min-height:50px" });
   g1.appendChild(U.lblSvg);
 
@@ -3233,6 +3244,17 @@ function loadTestPattern() {
 function loadSvgText(text, fileName) {
   try {
     var d = SvgLoader.load(text);
+    if (d.labelLayout) {
+      if (!isPosition()) applyMode("position", true);
+      keepImportedPlacement = false;
+      updating = true;
+      U.cardW.set(d.labelLayout.w); U.cardH.set(d.labelLayout.h);
+      U.margin.set(0); U.width.set(d.labelLayout.w);
+      U.offU.set(0); U.offV.set(0); U.rot.set(0); U.mirror.set(false);
+      U.style.set(2); U.thick.set(0); U.pause.set(false);
+      updating = false;
+      updateStyleEnabled();
+    }
     design = d;
     refreshDesignUi();
     designName = fileName.replace(/\.[^.]*$/, "").replace(/[\\\/:*?"<>|]+/g, "_") || "Design";
@@ -3250,7 +3272,7 @@ function loadSvgText(text, fileName) {
     U.lblSvg.textContent = fileName + "\nGröße im SVG: " + fmt(d.w, 2) + " × " + fmt(d.h, 2) + " Einheiten\n" +
       d.fillCount + " Füllungen · " + d.strokeCount + " Strichlinien · " + d.eraseCount + " Aussparungen";
     setStatus("SVG geladen: " + fileName + " (" + d.shapes.length + " Formen, " + d.pointCount + " Punkte)");
-    finishDesignPlacement();
+    if (d.labelLayout) paramChanged(true); else finishDesignPlacement();
     if (d.warnings.length > 0) info("Hinweise zur SVG-Datei", d.warnings.join("\n\n"));
   } catch (ex) {
     info("Stiftplotter", "Die SVG-Datei konnte nicht geladen werden:\n\n" + ex.message);
@@ -3948,6 +3970,14 @@ function init() {
     if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) loadFile(e.dataTransfer.files[0]);
   });
   window.addEventListener("beforeunload", saveSettings);
+  try {
+    var labelTransfer = sessionStorage.getItem("x2d-label-transfer");
+    if (labelTransfer) {
+      sessionStorage.removeItem("x2d-label-transfer");
+      var labelData = JSON.parse(labelTransfer);
+      loadSvgText(labelData.text, labelData.name);
+    }
+  } catch(e) { setStatus("Etikett konnte nicht direkt geladen werden. Bitte SVG manuell laden."); }
   window.__stiftplotter = { loadTestPattern: loadTestPattern, loadSvgText: loadSvgText, state: function () { return { design: design, result: result }; } };
 }
 init();

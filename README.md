@@ -167,3 +167,13 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
 The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+### Etiketten-Editor
+
+Über **Design → Etiketten-Editor …** können Geschenk-Etiketten gestaltet werden. Standard: 80 × 40 mm mit 20 mm freier Fläche links. Die vier Eckmotive sind einzeln auswählbar, verschiebbar und skalierbar. Der Text verwendet echte Hershey-Linienschriften (Schreibschrift, Sans, Serif); Name für Name kann aus einer mehrzeiligen Liste gewählt werden. Lange Texte werden automatisch an die verfügbare Breite angepasst. Das Layout wird im Browser gespeichert.
+
+Die 16 Weihnachtsmotive stammen aus der vom Fork-Inhaber bereitgestellten Vorlage `OGFBV61.eps`. Nur die extrahierten Motivpfade werden mitgeliefert. Die ursprüngliche Grafik kann alternativ über den EPS-Knopf geladen werden; der eingeschränkte Parser liest diese konkrete Adobe-EPS-Vorlage als Daten, ohne PostScript auszuführen. Er ist kein allgemeiner EPS-Interpreter.
+
+**SVG speichern** erzeugt reine Pfade mit einem `data-plotter-layout="label"`-Attribut und dem vollständigen physischen ViewBox-Rahmen. Beim Laden im Stiftplotter werden Positionierplotten, Werkstückgröße, Motivbreite und Nullversatz automatisch eingestellt. Die ausgesparte Fläche wird nicht durch Einpassen entfernt. **Im Positionierplotter verwenden** übergibt die aktuelle SVG direkt. Maschinenparameter und Werkstückdicke werden weiterhin im Plotter eingestellt. Für jedes Etikett kann der nächste Name gewählt und ein eigener Auftrag erzeugt werden.
+
+Die Hershey-Schriften liegen mit ihren Original-Lizenzhinweisen unter `label-fonts/` (Quelle: hersheytext 2.0.0, SVG-Fonts). Die Original-EPS selbst ist nicht Bestandteil des Repositories.
