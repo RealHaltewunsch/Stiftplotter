@@ -10,10 +10,10 @@ const p = {positionMode:true,bedX:256,bedY:256,yMin:40,yOffset:40,paperX:20,pape
   hatch:false,contour:false,thick:0,simplify:0,minLen:.5};
 const design={minX:0,maxX:100,minY:0,maxY:50,shapes:[{fill:0,stroke:true,contours:[{closed:true,pts:[{x:0,y:0},{x:100,y:0},{x:100,y:50},{x:0,y:50}]}]}]};
 const build=(params=p)=>E.build(design,params);
-test('card is centered on carrier; guide has exact physical dimensions; motif is clipped inside card margin',()=>{
+test('card is centered on carrier; guide adds 0.5 mm per side; motif is clipped inside card margin',()=>{
   let r=build();
   assert.deepEqual(r.workpiece.card,{x:51,y:21.5,w:148,h:105});
-  assert.deepEqual(r.workpiece.guidePaths[0],[{x:51,y:21.5},{x:199,y:21.5},{x:199,y:126.5},{x:51,y:126.5},{x:51,y:21.5}]);
+  assert.deepEqual(r.workpiece.guidePaths[0],[{x:50.5,y:21},{x:199.5,y:21},{x:199.5,y:127},{x:50.5,y:127},{x:50.5,y:21}]);
   assert.equal(r.paths[0],r.workpiece.guidePaths[0]);
   assert.equal(r.outsideYLimit,false);
   r=build({...p,width:300});
@@ -50,7 +50,7 @@ test('one file: homing, montage pause, guide on carrier, second pause, compensat
     assert.ok(l.slice(land,draw).some(x=>/^M400 ; erste Z-Annaeherung abschliessen/.test(x)));
   }
 
-  assert.match(l.slice(phase1,pauses[1]).join('\n'),/^G1 X51.000 Y61.500 /m);
+  assert.match(l.slice(phase1,pauses[1]).join('\n'),/^G1 X50.500 Y61.000 /m);
   assert.match(l.slice(phase1,pauses[1]).join('\n'),/^G1 Z10.000 /m);
   assert.match(l.slice(phase1,pauses[1]).join('\n'),/^G1 Z65.300 /m);
   assert.match(l.slice(phase2).join('\n'),/^G1 Z10.300 /m);
@@ -73,4 +73,21 @@ test('rejects invalid card position, thickness, pause height, split-file mode or
   assert.throws(()=>E.gcodeWrite(r.paths,{...p,pause:true},'card','test',r.workpiece),/ungeteilte/);
   assert.throws(()=>E.gcodeWrite(r.paths,{...p,cardOffX:1},'card','test',r.workpiece),/geändert/);
   assert.throws(()=>E.gcodeWrite(r.paths,p,'card','test',{...r.workpiece,motifPaths:[[{x:0,y:40},{x:1,y:40}]]}),/Werkstückbereich/);
+});
+
+test('frame allowance expands only the guide, preserving the exact motif and card center',()=>{
+  const base=build(),changed=build({...p,cardFrameAllowance:1.25});
+  assert.deepEqual(changed.workpiece.card,base.workpiece.card);
+  assert.deepEqual(changed.workpiece.motifPaths,base.workpiece.motifPaths);
+  assert.deepEqual(E.guideBounds({...p,cardFrameAllowance:1.25}),{x:49.75,y:20.25,w:150.5,h:107.5});
+  const g=E.gcodeWrite(changed.paths,{...p,cardFrameAllowance:1.25},'card','test',changed.workpiece);
+  assert.match(g,/^G1 X49.750 Y60.250 /m);
+  assert.throws(()=>E.gcodeWrite(base.paths,{...p,cardFrameAllowance:1.25},'card','test',base.workpiece),/Rahmenzugabe/);
+});
+test('minimum allowance and full reachable frame are enforced',()=>{
+  for(const a of [0,.49,-1,Infinity,NaN,11]) assert.throws(()=>build({...p,cardFrameAllowance:a}),/Rahmenzugabe/);
+  assert.throws(()=>build({...p,cardW:210}),/Positionierrahmen/);
+  assert.throws(()=>build({...p,cardH:148}),/Positionierrahmen/);
+  assert.throws(()=>build({...p,cardOffX:31}),/Positionierrahmen/);
+  assert.throws(()=>build({...p,paperY:100,cardH:116}),/Positionierrahmen/);
 });

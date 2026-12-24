@@ -65,13 +65,13 @@ Anstelle einer SVG-Datei kann über **Testmuster laden** ein beschriftetes Raste
 
 ## Positionierplotten (Werkstück/Postkarte)
 
-Im Modus **Positionierplotten** dient ein A5-Träger (Standard quer) als Positionierhilfe. Der Nutzer gibt Werkstückbreite, -höhe, Dicke (Standard 0,30 mm) und gegebenenfalls den Versatz des Werkstücks gegenüber der Mitte des erreichbaren Trägers an. Das Motiv wird auf dem Werkstück positioniert und auf dessen Zeichenrand beschnitten. Die Vorschau zeigt den Umriss blau und das Motiv schwarz.
+Im Modus **Positionierplotten** dient ein A5-Träger (Standard quer) als Positionierhilfe. Der Nutzer gibt Werkstückbreite, -höhe, Dicke (Standard 0,30 mm) und gegebenenfalls den Versatz des Werkstücks gegenüber der Mitte des erreichbaren Trägers an. Das Motiv wird auf dem Werkstück positioniert und auf dessen Zeichenrand beschnitten. Die Vorschau zeigt das Werkstück hellblau, den gezeichneten Positionierrahmen blau und das Motiv schwarz. Die einstellbare Rahmenzugabe beträgt standardmäßig 0,5 mm je Seite (insgesamt 1 mm mehr Breite und Höhe; z. B. 81 × 41 mm für ein 80 × 40 mm Etikett). Die Werkstück- und Motivmaße bleiben unverändert.
 
 Der einzelne G-Code-Auftrag führt nacheinander aus:
 1. Homing ohne Stifthalter und Montagepause (wenn Homing aktiviert).
-2. Umriss in Originalgröße auf den Träger zeichnen.
+2. Positionierrahmen inklusive Rahmenzugabe auf den Träger zeichnen.
 3. Bett absenken, Werkstückpause.
-4. Postkarte im Stillstand einlegen, innerhalb des Rechtecks fixieren, manuell fortsetzen.
+4. Postkarte im Stillstand mittig mit gleichmäßigem Abstand zum Rahmen fixieren, manuell fortsetzen.
 5. Motiv mit automatisch erhöhten Z-Höhen (Z oben/unten + Postkartendicke) zeichnen.
 
 Es erfolgt kein erneutes Homing und keine Ursprungsverschiebung. Die Z-Werte beziehen sich auf das Trägerpapier. Die Pause mit bereits montiertem Stifthalter und die tatsächliche Kartenstärke vor dem Zeichnen praktisch prüfen. Hände vor dem Fortsetzen aus dem Druckraum nehmen.
@@ -182,6 +182,6 @@ Die Hershey-Schriften liegen mit ihren Original-Lizenzhinweisen unter `label-fon
 
 **Design → Batch: mehrere Motive laden …** lädt bis zu 50 SVG-, PNG-, WebP- oder JPEG-Dateien in eine Warteschlange und wechselt zum Positionierplotten. Weitere Motive lassen sich hinzufügen; mit ↑ / ↓ wird die Reihenfolge geändert, „Entfernen“ entfernt das ausgewählte Motiv. Die Vorschau und Simulation zeigen jeweils nur das gewählte Werkstück, die Zeitschätzung und der Export gelten für den gesamten Auftrag. Normale Motive werden einzeln zentriert und in das gemeinsame Werkstückformat eingepasst. Etiketten-SVGs behalten ihre vollständigen Maße, inklusive der unbeschrifteten Fläche. Unterschiedliche Etikettenmaße innerhalb einer Warteschlange werden abgelehnt.
 
-Alle Werkstücke müssen dieselben Maße und dieselbe Materialdicke haben; das Trägerpapier bleibt fixiert. Der G-Code referenziert einmal ohne Halter, pausiert für die Montage, zeichnet genau einen Positionierrahmen und pausiert zum Einlegen des ersten Werkstücks. Nach jeder Zeichnung bis auf die letzte wird das Bett auf sichere Wechselhöhe abgesenkt, der Kopf in die Montageposition gefahren und mit `M400 U1` pausiert. Das fertige Werkstück entnehmen und das nächste im selben Rechteck fixieren. Nach Fortsetzung wird jeweils zuerst der erste XY-Punkt bei unveränderter Wechselhöhe angefahren und erst dort Z angenähert. Der X2D-Versatz und die Z-Korrektur gelten für jedes Motiv. Export erfolgt als eine `.gcode`- oder `.gcode.3mf`-Datei. Die Namen stehen in der Warteschlange und in den G-Code-Kommentaren, nicht als separate Anzeige auf dem Drucker. Manuelle Wartezeit ist nicht Teil der Zeitschätzung.
+Alle Werkstücke müssen dieselben Maße und dieselbe Materialdicke haben; das Trägerpapier bleibt fixiert. Der G-Code referenziert einmal ohne Halter, pausiert für die Montage, zeichnet genau einen Positionierrahmen und pausiert zum Einlegen des ersten Werkstücks. Nach jeder Zeichnung bis auf die letzte wird das Bett auf sichere Wechselhöhe abgesenkt, der Kopf in die Montageposition gefahren und mit `M400 U1` pausiert. Das fertige Werkstück entnehmen und das nächste mittig im selben Rechteck fixieren. Nach Fortsetzung wird jeweils zuerst der erste XY-Punkt bei unveränderter Wechselhöhe angefahren und erst dort Z angenähert. Der X2D-Versatz und die Z-Korrektur gelten für jedes Motiv. Export erfolgt als eine `.gcode`- oder `.gcode.3mf`-Datei. Die Namen stehen in der Warteschlange und in den G-Code-Kommentaren, nicht als separate Anzeige auf dem Drucker. Manuelle Wartezeit ist nicht Teil der Zeitschätzung.
 
 Im Etiketten-Editor über **Alle Namen als Batch plotten** die ganze Namensliste direkt an den Plotter übergeben; ein separater SVG-Download je Name ist nicht erforderlich.
