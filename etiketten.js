@@ -53,7 +53,7 @@ function setStatus(message,error=false){$('status').textContent=message;$('statu
 function refreshPalette(){ $('source').textContent=source;const p=$('palette');p.replaceChildren();library.forEach((g,i)=>{const b=document.createElement('button');b.type='button';b.title=g.name;b.className='symbol';const svg=el('svg',{viewBox:'-14 -14 28 28','aria-hidden':'true'});svg.append(icon(g,{x:0,y:0,size:23}));const n=document.createElement('span');n.textContent=g.name;b.append(svg,n);b.onclick=()=>{objects[sel].icon=i;update();};p.append(b);}); }
 function selectedUi(){ $('selection').value=String(sel);const o=objects[sel];$('ix').value=o.x.toFixed(2);$('iy').value=o.y.toFixed(2);$('isize').value=o.size.toFixed(2);for(let i=0;i<4;i++)$('corner'+i).classList.toggle('selected',sel===i);}
 function render(){
- valid=false;lastContent=null;$('export').disabled=$('send').disabled=true;
+ valid=false;lastContent=null;$('export').disabled=$('send').disabled=$('sendBatch').disabled=true;
  try{
  const g=read(),svg=$('preview');svg.setAttribute('viewBox',`-3 -3 ${g.w+6} ${g.h+6}`);svg.replaceChildren();svg.append(el('rect',{x:0,y:0,width:g.w,height:g.h,rx:0.6,fill:'#fffdf8',stroke:'#b9b4a9','stroke-width':.18}),el('rect',{x:0,y:0,width:g.left,height:g.h,fill:'#e8e5de'}),el('line',{x1:g.left,y1:0,x2:g.left,y2:g.h,stroke:'#ad9981','stroke-width':.2,'stroke-dasharray':'1 1'}));
  if(g.left>0){const t=el('text',{x:g.left/2,y:g.h/2,'text-anchor':'middle','dominant-baseline':'middle',fill:'#766c60','font-size':Math.min(2.4,g.left/5)});t.textContent='frei';svg.append(t);}
@@ -74,7 +74,7 @@ function render(){
  if(boxes.some(b=>b.x<g.left+.18||b.y<.18||b.x+b.w>g.w-.18||b.y+b.h>g.h-.18))throw Error('Ein Element ragt aus dem nutzbaren Bereich. Bitte Position oder Größe ändern.');
  if(a&&b&&a.y+a.h>b.y)throw Error('Die beiden Textzeilen überlappen sich. Zeilenabstand vergrößern.');
  // Strip editor-only attributes before export.
- lastContent=content.cloneNode(true);lastContent.querySelectorAll('[data-object]').forEach(n=>n.removeAttribute('data-object'));valid=true;$('export').disabled=$('send').disabled=false;setStatus(`${g.w} × ${g.h} mm · ${g.usable} × ${g.h} mm nutzbar`);
+ lastContent=content.cloneNode(true);lastContent.querySelectorAll('[data-object]').forEach(n=>n.removeAttribute('data-object'));valid=true;$('export').disabled=$('send').disabled=false;$('sendBatch').disabled=names().length<2||names().length>50;setStatus(`${g.w} × ${g.h} mm · ${g.usable} × ${g.h} mm nutzbar`);
  }catch(e){setStatus(e.message,true);} }
 function update(){selectedUi();render();if(!hydrating)save();}
 function svgText(){if(!valid)throw Error('Layout ist ungültig.');const g=read(),svg=el('svg',{width:g.w+'mm',height:g.h+'mm',viewBox:`0 0 ${g.w} ${g.h}`,'data-plotter-layout':'label','data-plotter-left':g.left});svg.append(lastContent.cloneNode(true));return new XMLSerializer().serializeToString(svg);}
@@ -93,6 +93,7 @@ async function init(){
  $('reset').onclick=()=>{try{resetPositions();}catch(e){setStatus(e.message,true);}};
  $('prev').onclick=()=>{activeName--;update();};$('next').onclick=()=>{activeName++;update();};
  $('export').onclick=()=>{const url=URL.createObjectURL(new Blob([svgText()],{type:'image/svg+xml'}));const a=document.createElement('a');a.href=url;a.download=filename();a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);};
+ $('sendBatch').onclick=()=>{const prior=activeName;try{const list=names();if(list.length<2||list.length>50)throw Error('Bitte 2–50 Namen eingeben.');const items=[];for(let i=0;i<list.length;i++){activeName=i;render();items.push({text:svgText(),name:filename()});}activeName=prior;update();sessionStorage.setItem('x2d-label-transfer',JSON.stringify({items}));location.href='index.html';}catch(e){activeName=prior;update();setStatus('Batch konnte nicht übergeben werden: '+e.message,true);}};
  $('send').onclick=()=>{try{sessionStorage.setItem('x2d-label-transfer',JSON.stringify({text:svgText(),name:filename()}));location.href='index.html';}catch(e){setStatus('Direkte Übergabe nicht möglich. Bitte SVG speichern und im Plotter laden.',true);}};
  const svg=$('preview');function coords(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse());}
  svg.addEventListener('pointerdown',e=>{const item=e.target.closest('[data-object]');if(!item)return;const id=item.getAttribute('data-object'),p=coords(e);if(id==='text')drag={id,p,x:+$('tx').value,y:+$('ty').value};else{sel=+id;drag={id,p,x:objects[sel].x,y:objects[sel].y};}svg.setPointerCapture(e.pointerId);e.preventDefault();update();});
