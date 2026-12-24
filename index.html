@@ -1963,7 +1963,8 @@ var Engine = (function () {
       g.push("M400 ; Z-Bewegung abschliessen");
       g.push("G1 X" + C(pos.x) + " Y" + C(pos.y) + " F" + Fd(m.fTravel) + " ; Montageposition vor Firmware-Pause");
       g.push("M400 ; vorherige Bewegungen abschliessen");
-      g.push("M400 U1 ; Montagepause - " + TH + " erst im Stillstand montieren und manuell fortsetzen");
+      g.push("; Montagepause - " + TH + " montieren und manuell fortsetzen");
+      g.push("M400 U1");
       g.push("; Firmware kann beim Pausieren/Fortsetzen eigene Bewegungen ausfuehren.");
       g.push("G90 ; nach Pause absolute Koordinaten");
       g.push("G1 Z" + f3(zChange) + " F" + Fd(m.fZ) + " ; Montageabstand erneut anfahren");
@@ -1984,8 +1985,12 @@ var Engine = (function () {
         g.push("M400 ; Z-Bewegung abschliessen");
         g.push("G1 X" + C(park.x) + " Y" + C(park.y) + " F" + Fd(m.fTravel) + " ; erreichbare Position vor Pause");
         g.push("M400 ; vorherige Bewegungen abschliessen");
-        g.push(index===0 ? "M400 U1 ; Werkstueckpause - Werkstueck mittig im Positionierrahmen fixieren (gleicher Abstand auf allen Seiten)"+(workpiece.motifs?"; Motiv "+desc:"") :
-          "M400 U1 ; Werkstueckwechsel - fertiges Werkstueck entfernen, neues mittig im selben Rechteck fixieren; Motiv "+desc);
+        // Use the exact Bambu Studio pause command, without an inline comment.
+        // Long descriptions / UTF-8 filenames must not share the command line.
+        g.push(index===0 ? "; Werkstueckpause - Werkstueck mittig im Rahmen fixieren" :
+          "; Werkstueckwechsel - neues Werkstueck mittig im Rahmen fixieren");
+        if(workpiece.motifs) g.push("; Motiv "+desc);
+        g.push("M400 U1");
         g.push("G90 ; nach Pause absolute Koordinaten");
         g.push("G1 Z" + f3(changeZ) + " F" + Fd(m.fZ) + " ; Wechselabstand wieder anfahren");
         g.push("M400 ; Z-Bewegung abschliessen");
@@ -2691,7 +2696,7 @@ var BambuExport = (function () {
   }
   function build(gcode,m,res,thumbnail) {
     validateMachine(m);
-    if(!/^G28\s*;/m.test(gcode) || !/^M400 U1\s*;/m.test(gcode)) throw new Error("Bambu-Export benötigt Homing ohne Halter und Montagepause.");
+    if(!/^G28\s*;/m.test(gcode) || !/^M400 U1[ \t]*\r?$/m.test(gcode)) throw new Error("Bambu-Export benötigt Homing ohne Halter und Montagepause.");
     // Keine Änderungen am eigentlichen G-Code; nur für die Oberfläche ein neutraler Filament-Platzhalter mit 0 Verbrauch.
     if(gcode.split(/\r?\n/).some(function(l){
       var code=l.split(";")[0].trim();

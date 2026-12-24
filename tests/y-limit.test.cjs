@@ -77,7 +77,7 @@ test('single-file job homes, lowers at least 50 mm, pauses and resumes before pl
   const lines = g.split('\n');
   const home = lines.findIndex(l=>l.startsWith('G28 '));
   const lower = lines.findIndex(l=>l.startsWith('G1 Z65.000 '));
-  const pause = lines.findIndex(l=>l.startsWith('M400 U1 '));
+  const pause = lines.findIndex(l=>l==='M400 U1');
   const resumePos = lines.findIndex((l,i)=>i>pause && l.startsWith('G1 X128.000 Y148.000 '));
   const lift = lines.findIndex((l,i)=>i>pause && l.startsWith('G1 Z15.000 '));
   const firstPoint = lines.findIndex(l=>l.startsWith('G1 X20.000 Y40.000 '));
@@ -92,7 +92,7 @@ test('single-file job homes, lowers at least 50 mm, pauses and resumes before pl
   assert.ok(lift<land&&land<draw);
   assert.ok(lines.slice(land,draw).some(l=>/^M400 ; erste Z-Annaeherung abschliessen/.test(l)));
   assert.equal(lines.filter(l=>l.startsWith('G28 ')).length,1);
-  assert.equal(lines.filter(l=>l.startsWith('M400 U1 ')).length,1);
+  assert.equal(lines.filter(l=>l==='M400 U1').length,1);
   assert.ok(ys(g).every(y=>y>=40 && y<=256));
   assert.doesNotMatch(g,/^G92/m);
 });
@@ -116,7 +116,7 @@ test('single-file montage pause is the new default for drawing, old preference k
   assert.equal(prefs.MODE_DEFAULTS.cut.pause,true);
   assert.equal(prefs.settingKey('pause','cut'),'cut.pause');
   const g=E.gcodeWrite([[pt(0,0),pt(1,1)]],{...machine, ...prefs.MODE_DEFAULTS.draw},'test','test');
-  assert.match(g,/^M400 U1 ; Montagepause/m);
+  assert.match(g,/^; Montagepause[^\n]*\nM400 U1$/m);
   assert.doesNotMatch(g,/EXPERIMENTELL/);
 });
 
