@@ -39,9 +39,9 @@ Am Drucker fortsetzen (bei zwei Dateien stattdessen Teil 2 starten) und **neben 
 
 ---
 
-## Einstellungen herunterladen
+## Einstellungen herunterladen und laden
 
-Unter **Erzeugen und Speichern** lädt **Aktuelle Einstellungen herunterladen** eine lesbare JSON-Datei mit den gegenwärtig eingestellten Werten herunter. Sie enthält den aktiven Modus, Designgröße und -ausrichtung, die Raster-, Zeichen-, Papier- und Maschinenparameter sowie die gewählte Exportart. Sie funktioniert auch ohne geladenes Motiv und enthält weder Bilddaten noch G-Code. Die Datei ist zum Dokumentieren und Weitergeben der verwendeten Einstellungen gedacht.
+Unter **Erzeugen und Speichern** lädt **Aktuelle Einstellungen herunterladen** eine lesbare JSON-Datei mit den gegenwärtig eingestellten Werten herunter. Sie enthält den aktiven Modus, Designgröße und -ausrichtung, die Raster-, Zeichen-, Papier- und Maschinenparameter sowie die gewählte Exportart. Sie funktioniert auch ohne geladenes Motiv und enthält weder Bilddaten noch G-Code. Über **Einstellungen laden …** lässt sich diese JSON-Datei wieder einlesen (auch ältere Exporte ab Version 3.10). Der gespeicherte Modus und die bekannten Einstellungswerte werden übernommen, ein bereits kompatibles geladenes Motiv wird neu berechnet. Ist noch kein Motiv geladen, bleibt die gespeicherte Platzierung eines zuvor exportierten Motivs beim nächsten Bildimport erhalten. Bilddateien und Freistellungen sind nicht in der JSON-Datei enthalten und müssen bei Bedarf separat geladen bzw. erneut vorgenommen werden. Unbekannte Felder werden ignoriert, ungültige Dateien werden abgelehnt.
 
 ## Rasterbild-Import (PNG, WebP, JPEG) (Zeichnen und Positionierplotten)
 
