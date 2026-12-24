@@ -1054,8 +1054,10 @@ var Engine = (function () {
     }
     outlines=clipPaths(outlines,0.001);fills=clipPaths(fills,minLen);
     paths=outlines.concat(fills);
+    var beforeOptimization=paths.length,optimized=optimizeConnected(paths,p,mountingTipPosition(p),penWidth);
+    paths=optimized.paths;
     var res={paths:paths,frame:frame,drawLen:0,travelLen:0,seconds:0,liftCount:0,outlinePaths:outlines.length,hatchLines:fills.length,
-      outsidePaper:false,outsideBed:false,outsideYLimit:outsideYLimits(paths,p),rasterPenWidth:penWidth};
+      outsidePaper:false,outsideBed:false,outsideYLimit:outsideYLimits(paths,p),rasterPenWidth:penWidth,originalPathCount:beforeOptimization,optimizationLimited:optimized.limited};
     paths.forEach(function(line){line.forEach(function(q){
       if(q.x<p.paperX-0.05||q.x>p.paperX+p.paperW+0.05||q.y<p.paperY-0.05||q.y>p.paperY+p.paperH+0.05)res.outsidePaper=true;
       if(q.x< -0.05||q.x>p.bedX+0.05||q.y< -0.05||q.y>p.bedY+0.05)res.outsideBed=true;
@@ -1146,7 +1148,8 @@ var Engine = (function () {
 
     var start = mountingTipPosition(p);
     if (p.cut) res.paths = knife(orderCut(cutStarts(keep), start), p);
-    else res.paths = order(keep, start);
+    else if(p.optimizePaths===false)res.paths=order(keep,start);
+    else {var optimized=optimizeConnected(keep,p,start);res.paths=optimized.paths;res.originalPathCount=keep.length;res.optimizationLimited=optimized.limited;}
     // Erst nach der Schleppmesser-Kompensation prüfen: auch deren Bögen zählen.
     res.outsideYLimit = outsideYLimits(res.paths, p);
     estimate(res, p, start);
@@ -1379,6 +1382,172 @@ var Engine = (function () {
   }
 
   // ------------------------------------------------------------------ Reihenfolge
+  // Split actual crossings/contacts into a graph. A short connector is only
+  // permitted at a stroke endpoint within the requested physical tolerance.
+  // Spatial indexing keeps this practical for detailed raster drawings.
+  function connectedSegments(paths,gap) {
+    var segs=[],grid=new Map(),cell=2,comparisons=0,visits=0;
+    for(var i=0;i<paths.length;i++)for(var j=1;j<paths[i].length;j++) {
+      var a=paths[i][j-1],b=paths[i][j];if(dist(a,b)<1e-8)continue;
+      segs.push({a:a,b:b,path:i,idx:j,cuts:[0,1],ends:[j===1?{p:a,matches:[]}:null,j===paths[i].length-1?{p:b,matches:[]}:null]});
+      if(segs.length>180000)return null;
+    }
+    var seen=new Uint32Array(segs.length);
+    function point(s,t){return{x:s.a.x+(s.b.x-s.a.x)*t,y:s.a.y+(s.b.y-s.a.y)*t};}
+    function project(p,s) {
+      var dx=s.b.x-s.a.x,dy=s.b.y-s.a.y,t=Math.max(0,Math.min(1,((p.x-s.a.x)*dx+(p.y-s.a.y)*dy)/(dx*dx+dy*dy)));
+      var q=point(s,t);return {t:t,q:q,d:dist(p,q)};
+    }
+    function endpoint(s,t) {
+      for(var k=0;k<2;k++) {
+        var e=s.ends[k],p=k?s.b:s.a,r=project(p,t);
+        // All exact endpoint/interior contacts, including collinear overlaps.
+        if(r.d<1e-7)t.cuts.push(r.t);
+        if(e&&s.path!==t.path&&r.d<=gap) {
+          var matches=e.matches;
+          if(matches.length<8||r.d<matches[matches.length-1].d) {
+            matches.push({s:t,t:r.t,q:r.q,d:r.d});matches.sort(function(a,b){return a.d-b.d;});if(matches.length>8)matches.pop();
+          }
+        }
+      }
+    }
+    function pair(s,t) {
+      var ax=s.b.x-s.a.x,ay=s.b.y-s.a.y,bx=t.b.x-t.a.x,by=t.b.y-t.a.y,
+        dx=t.a.x-s.a.x,dy=t.a.y-s.a.y,det=ax*by-ay*bx;
+      if(Math.abs(det)>1e-12) {
+        var u=(dx*by-dy*bx)/det,v=(dx*ay-dy*ax)/det;
+        if(u>=-1e-9&&u<=1+1e-9&&v>=-1e-9&&v<=1+1e-9){s.cuts.push(Math.max(0,Math.min(1,u)));t.cuts.push(Math.max(0,Math.min(1,v)));}
+      }
+      endpoint(s,t);endpoint(t,s);
+    }
+    for(var i=0;i<segs.length;i++) {
+      var s=segs[i],steps=Math.max(1,Math.ceil(dist(s.a,s.b)/(cell*.5))),keys=new Set(),queries=new Set();
+      for(var k=0;k<=steps;k++) {
+        var q=point(s,k/steps),x=Math.floor(q.x/cell),y=Math.floor(q.y/cell);keys.add(x+","+y);
+        for(var dx=-1;dx<=1;dx++)for(var dy=-1;dy<=1;dy++)queries.add((x+dx)+","+(y+dy));
+      }
+      visits+=queries.size;if(visits>3500000)return null;
+      for(var key of queries) {
+        var list=grid.get(key);if(!list)continue;
+        for(var k=0;k<list.length;k++) {
+          var j=list[k];if(seen[j]===i+1)continue;seen[j]=i+1;
+          var t=segs[j];if(s.path===t.path&&Math.abs(s.idx-t.idx)<=1)continue;
+          if(++comparisons>4500000)return null;
+          if(Math.min(s.a.x,s.b.x)>Math.max(t.a.x,t.b.x)+gap||Math.min(t.a.x,t.b.x)>Math.max(s.a.x,s.b.x)+gap||
+            Math.min(s.a.y,s.b.y)>Math.max(t.a.y,t.b.y)+gap||Math.min(t.a.y,t.b.y)>Math.max(s.a.y,s.b.y)+gap)continue;
+          pair(s,t);
+        }
+      }
+      for(var key of keys){var list=grid.get(key);if(!list)grid.set(key,[i]);else list.push(i);}
+    }
+    // Keep several candidates per endpoint; exact contacts win. The graph
+    // planner later chooses only useful connections between separate groups.
+    var connectors=[];
+    for(var s of segs)for(var e of s.ends)if(e&&e.matches.length) {
+      if(e.matches[0].d<1e-7)continue;
+      for(var m of e.matches){m.s.cuts.push(m.t);connectors.push([e.p,m.q]);}
+    }
+    var pieces=[];
+    for(var s of segs) {
+      s.cuts.sort(function(a,b){return a-b;});var last=s.cuts[0];
+      for(var k=1;k<s.cuts.length;k++)if((s.cuts[k]-last)*dist(s.a,s.b)>1e-7){pieces.push([point(s,last),point(s,s.cuts[k])]);last=s.cuts[k];}
+      if(pieces.length>350000)return null;
+    }
+    return {pieces:pieces,connectors:connectors};
+  }
+
+  // Euler tours use each original edge once. At odd vertices (branches),
+  // optionally repeat short real edges; remaining odd vertices are routed
+  // through a virtual hub, which becomes PEN-UP, never a drawn connection.
+  function optimizeConnected(paths,p,start,penWidth) {
+    if(paths.length<2||p.optimizePaths===false||p.cut)return {paths:paths,limited:false};
+    var gap=Number.isFinite(penWidth)?Math.max(1e-7,Math.min(.5,penWidth)+1e-8):JoinTol;
+    var split=connectedSegments(paths,gap),limited=!split;
+    var pieces=split?split.pieces:paths; // On huge drawings still join exact endpoints.
+    var nodes=[],edges=[],keys=new Map(),unique=new Set();
+    function node(pt){var key=Math.round(pt.x*1e6)+","+Math.round(pt.y*1e6),id=keys.get(key);if(id!==undefined)return id;id=nodes.length;keys.set(key,id);nodes.push({p:pt,e:[]});return id;}
+    function edge(a,b,line,virtual){var id=edges.length;edges.push({a:a,b:b,line:line,virtual:virtual,len:virtual?0:length(line),used:false});nodes[a].e.push(id);nodes[b].e.push(id);return id;}
+    for(var line of pieces) {
+      if(line.length<2||length(line)<1e-8)continue;
+      var a=node(line[0]),b=node(line[line.length-1]),key=Math.min(a,b)+","+Math.max(a,b);
+      if(!limited&&line.length===2){if(a===b||unique.has(key))continue;unique.add(key);}
+      edge(a,b,line,false);
+    }
+    if(split&&split.connectors.length) {
+      // Only link separate connected components. Prefer odd-to-odd endpoint
+      // joins, e.g. alternating ends of touching hatch rows (a snake), instead
+      // of adding unnecessary parallel bridges inside an already joined area.
+      var candidates=split.connectors.map(function(l){return {a:node(l[0]),b:node(l[1]),line:l,d:length(l)};});
+      candidates.sort(function(a,b){return Math.round(a.d*1e6)-Math.round(b.d*1e6);});
+      var parent=Int32Array.from(nodes,function(_,i){return i;}),rank=new Uint8Array(nodes.length);
+      function find(a){while(parent[a]!==a){parent[a]=parent[parent[a]];a=parent[a];}return a;}
+      function unite(a,b){a=find(a);b=find(b);if(a===b)return false;if(rank[a]<rank[b]){var t=a;a=b;b=t;}parent[b]=a;if(rank[a]===rank[b])rank[a]++;return true;}
+      for(var e of edges)unite(e.a,e.b);
+      for(var pass=0;pass<2;pass++)for(var c of candidates)if(c.a!==c.b&&(!pass?nodes[c.a].e.length%2&&nodes[c.b].e.length%2:true)&&unite(c.a,c.b))edge(c.a,c.b,c.line,false);
+    }
+    var n=nodes.length,seen=new Uint8Array(n),out=[],searchBudget=0;
+    var maxRepeat=Number.isFinite(p.maxRetrace)?Math.max(0,Math.min(30,p.maxRetrace)):5;
+    // Don't repeat farther than a complete lift/lower cycle would take.
+    maxRepeat=Math.min(maxRepeat,zTime(p.zUp,p.zDown,p.fZ,p.fLand)*Math.max(1,p.fDraw)/60 || maxRepeat);
+    var mark=new Int32Array(n),cost=new Float64Array(n),prevEdge=new Int32Array(n),stamp=0;
+    function nearbyOdd(source,odd) {
+      if(maxRepeat<=0||searchBudget>1500000)return null;
+      ++stamp;var heap=[[0,source]];mark[source]=stamp;cost[source]=0;
+      function push(v){var k=heap.length;heap.push(v);while(k){var a=(k-1)>>1;if(heap[a][0]<=v[0])break;heap[k]=heap[a];k=a;}heap[k]=v;}
+      function pop(){var r=heap[0],v=heap.pop();if(heap.length){var k=0;while(k*2+1<heap.length){var a=k*2+1,b=a+1;if(b<heap.length&&heap[b][0]<heap[a][0])a=b;if(heap[a][0]>=v[0])break;heap[k]=heap[a];k=a;}heap[k]=v;}return r;}
+      while(heap.length) {
+        var item=pop(),d=item[0],u=item[1];if(d!==cost[u])continue;
+        if(++searchBudget>1500000)return null;
+        if(u!==source&&odd.has(u)) {
+          var route=[],v=u;while(v!==source){var id=prevEdge[v],e=edges[id];route.push(id);v=e.a===v?e.b:e.a;}
+          return {target:u,route:route};
+        }
+        for(var id of nodes[u].e) {
+          var e=edges[id];if(e.virtual)continue;
+          var v=e.a===u?e.b:e.a,nd=d+e.len;
+          if(nd>maxRepeat||mark[v]===stamp&&nd>=cost[v]-1e-10)continue;
+          mark[v]=stamp;cost[v]=nd;prevEdge[v]=id;push([nd,v]);
+        }
+      }
+      return null;
+    }
+    for(var i=0;i<n;i++)if(!seen[i]) {
+      var component=[i],odd=new Set(),head=0,closest=i;seen[i]=1;
+      while(head<component.length) {
+        var u=component[head++];if(nodes[u].e.length%2)odd.add(u);
+        if(dist(nodes[u].p,start)<dist(nodes[closest].p,start))closest=u;
+        for(var id of nodes[u].e){var e=edges[id],v=e.a===u?e.b:e.a;if(!seen[v]){seen[v]=1;component.push(v);}}
+      }
+      // Matching only short real-graph distances avoids long, dark double strokes.
+      for(var u of Array.from(odd))if(odd.size>2&&odd.has(u)) {
+        var found=nearbyOdd(u,odd);if(!found)continue;
+        for(var id of found.route){var e=edges[id];edge(e.a,e.b,e.line,false);}
+        odd.delete(u);odd.delete(found.target);
+      }
+      var root=closest;
+      if(odd.size===2)root=Array.from(odd).sort(function(a,b){return dist(nodes[a].p,start)-dist(nodes[b].p,start);})[0];
+      else if(odd.size>2){root=nodes.length;nodes.push({p:null,e:[]});for(var u of odd)edge(root,u,null,true);}
+      var stack=[{u:root,id:-1}],walk=[];
+      while(stack.length) {
+        var cur=stack[stack.length-1],adj=nodes[cur.u].e;
+        while(adj.length&&edges[adj[adj.length-1]].used)adj.pop();
+        if(!adj.length){walk.push(stack.pop());continue;}
+        var id=adj.pop(),e=edges[id];e.used=true;stack.push({u:e.a===cur.u?e.b:e.a,id:id});
+      }
+      walk.reverse();var path=[];
+      function flush(){if(path.length>=2)out.push(path);path=[];}
+      for(var k=1;k<walk.length;k++) {
+        var step=walk[k],e=edges[step.id];if(e.virtual){flush();continue;}
+        var line=e.b===step.u?e.line:e.line.slice().reverse();
+        if(!path.length)path=line.slice();else for(var j=1;j<line.length;j++)path.push(line[j]);
+      }
+      flush();
+    }
+    // With many disconnected dots, retain component order rather than doing
+    // an unbounded quadratic nearest-neighbour search.
+    return {paths:out.length<=4500?order(out,start):out,limited:limited};
+  }
+
   function order(paths, start) {
     var n = paths.length, outp = [];
     if (n === 0) return outp;
@@ -1779,7 +1948,7 @@ var Engine = (function () {
 
   return {
     JoinTol: JoinTol, pauseZ: pauseZ, validPauseZ: validPauseZ, validYLimit: validYLimit, outsideYLimits: outsideYLimits, reachableY: reachableY, mountingPosition: mountingPosition, mountingTipPosition: mountingTipPosition, testSpacings: testSpacings, testPatternBounds: testPatternBounds, cardBounds: cardBounds, cardParams: cardParams, validateWorkpiece: validateWorkpiece, build: build, gcodeWrite: gcodeWrite, gcodeHoming: gcodeHoming,
-    rasterFromRGBA: rasterFromRGBA, rasterCrop:rasterCrop, rasterUsesCenterline: rasterUsesCenterline, moveTime: moveTime, zTime: zTime, dist: dist, length: length
+    rasterFromRGBA: rasterFromRGBA, rasterCrop:rasterCrop, rasterUsesCenterline: rasterUsesCenterline, optimizeConnected:optimizeConnected, moveTime: moveTime, zTime: zTime, dist: dist, length: length
   };
 })();
 if (typeof module !== "undefined") module.exports = Engine;
@@ -2432,7 +2601,7 @@ var BambuExport = (function () {
 (function () {
 "use strict";
 
-var VERSION = "3.10";
+var VERSION = "3.11";
 var TEXTS = JSON.parse(document.getElementById("texts").textContent);
 var TIPS = TEXTS.tips, GUIDE = TEXTS.guide;
 var ENGINE_SRC = document.getElementById("engine-src").textContent;
@@ -2716,6 +2885,9 @@ function buildUi() {
   U.legMach = g5.querySelector("legend");
   U.profile = rowSel(g5, "Stiftprofil", "profile", "profile", ["Fineliner", "Bleistift", "Eigene Werte"], 0);
   U.profile.onchange = profileChanged;
+  U.optimizePaths=rowChk(g5,"Z-Hops bei verbundenen Linien reduzieren","optimizepaths",true,null);
+  U.maxRetrace=rowNum(g5,"Max. Nachzeichnen [mm]","maxretrace",null,0,30,1,.5,5);
+  U.maxRetrace.el.title="Kurze vorhandene Linien erneut abfahren statt den Stift zu heben (0 = keine Wiederholungen).";
   U.btnMach = btn("Einstellungen anzeigen (Geschwindigkeit, Homing)", toggleMach);
   U.btnMach.className = "wide";
   g5.appendChild(h("div", { style: "margin:4px 0 6px" }, [U.btnMach]));
@@ -2868,6 +3040,8 @@ function refreshModeUi() {
   U.clip.label.parentNode.style.display = isPosition() ? "none" : "";
   U.pause.label.parentNode.style.display = isPosition() ? "none" : "";
   U.legMach.textContent = c ? "Klinge und Maschine" : "Stift und Maschine";
+  U.optimizePaths.label.parentNode.style.display=c?"none":"";
+  U.maxRetrace.row.style.display=c?"none":"";
   U.yOffset.lbl.textContent = c ? "Klingenhalterversatz nach vorne [mm]" : "Stiftversatz nach vorne [mm]";
   U.profile.lbl.textContent = c ? "Schneidprofil" : "Stiftprofil";
   U.zTitle.textContent = "Z-Höhen – vor dem Speichern prüfen";
@@ -2907,7 +3081,7 @@ function readParams() {
     positionMode: isPosition(), cardW:U.cardW.get(), cardH:U.cardH.get(), cardThickness:U.cardThickness.get(), cardOffX:U.cardOffX.get(), cardOffY:U.cardOffY.get(),
     rasterMethod:U.rasterMethod.get(), rasterThreshold:U.rasterThreshold.get(), rasterLevels:U.rasterLevels.get(), rasterMin:U.rasterMin.get(), rasterMax:U.rasterMax.get(),
     rasterMono:U.rasterMono.get(), rasterMinLen:U.rasterMinLen.get(), rasterAngle:U.rasterAngle.get(), rasterCross:U.rasterCross.get(), rasterPenWidth:U.rasterPenWidth.get(),rasterContrast:U.rasterContrast.get(),
-    mirror: U.mirror.get(), clip: isPosition() || U.clip.get(),
+    mirror: U.mirror.get(), clip: isPosition() || U.clip.get(), optimizePaths:U.optimizePaths.get(),maxRetrace:U.maxRetrace.get(),
     outlineFills: true, drawStrokes: true, hatch: !isCut() && st === 1, contour: !isCut() && st === 2,
     cut: isCut(), knife: U.knife.get(), cornerAng: U.cornerAng.get(), overcut: U.overcut.get(),
     cross: U.cross.get(), grey: true,
@@ -2934,6 +3108,7 @@ function paramChanged(immediate) {
   updateShift();
   updateInfo();
   updateRasterControls();
+  U.maxRetrace.el.disabled=!U.optimizePaths.get();
   if (!design) return;
   clearTimeout(computeTimer);
   computeTimer = null;
@@ -3252,9 +3427,10 @@ function updateInfo() {
         "Schnittweg " + fmt(result.drawLen / 1000.0, 2) + " m · Leerfahrten " + fmt(result.travelLen / 1000.0, 2) + " m · " + result.liftCount + " Mal Absetzen\n" +
         "Dauer mindestens ca. " + dur(result.seconds) + " (real etwas länger)";
     else
-    U.lblInfo.textContent = result.paths.length + " Linien (" + result.outlinePaths + " Konturen, " + result.hatchLines + " Füllung)\n" +
+    U.lblInfo.textContent = result.paths.length + " Zeichenpfade (" + result.outlinePaths + " Konturen, " + result.hatchLines + " Füllung vor Verbindung)\n" +
       "Zeichenweg " + fmt(result.drawLen / 1000.0, 2) + " m · Leerfahrten " + fmt(result.travelLen / 1000.0, 2) + " m · " + result.liftCount + " Mal Absetzen\n" +
       "Dauer mindestens ca. " + dur(result.seconds) + " (real etwas länger)";
+    if(result.optimizationLimited)warn.push("Sehr komplexes Motiv: Pfadverbindung auf gemeinsame Endpunkte begrenzt.");
     if (result.workpiece && result.workpiece.motifPaths.length === 0) warn.push("Kein Motiv innerhalb des Werkstückrands; Export gesperrt.");
     if (result.paths.length === 0) warn.push(design.raster ? "Keine Rasterlinien: Hintergrundschwelle, Bildgröße und Position prüfen." : isCut() ? "Es wurden keine Schnitte erzeugt. Das Design liegt außerhalb des Papiers oder enthält keine Konturen." : "Es wurden keine Linien erzeugt. Zeichenstil prüfen oder Design liegt außerhalb des Papiers.");
     if (result.outsideYLimit) warn.push("Fahrbahn außerhalb des erreichbaren Papier-Y-Bereichs: Export gesperrt. Design verschieben oder verkleinern.");

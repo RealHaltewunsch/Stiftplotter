@@ -72,7 +72,7 @@ test('changing the comparison selector immediately rebuilds the selected pattern
   const handler = html.match(/U\.testVariant\.onchange = [^\n]+;/)[0];
   const paramChanged = html.match(/function paramChanged\(immediate\) \{[\s\S]*?\n\}/)[0];
   const ui = new Function('E','p','pattern', `
-    var U = {testVariant:{get:()=>variant}}, variant = 0, updating = false, design = pattern;
+    var U = {testVariant:{get:()=>variant},maxRetrace:{el:{}},optimizePaths:{get:()=>true}}, variant = 0, updating = false, design = pattern;
     var computeTimer = 42, cleared = [], saved = 0, builds = 0, result;
     function saveSoon() { saved++; }
     function syncPreview() {} function updateHeightLabel() {} function updateShift() {} function updateInfo() {} function updateRasterControls() {}

@@ -5,7 +5,7 @@ const html=readFileSync(require('node:path').join(__dirname,'../index.html'),'ut
 const E=new Function(html.match(/<script type="text\/plain" id="engine-src">([\s\S]*?)<\/script>/)[1]+'\nreturn Engine;')();
 const B=new Function(html.match(/<script id="bambu-export-src">([\s\S]*?)<\/script>/)[1]+'\nreturn BambuExport;')();
 const p={bedX:256,bedY:256,yMin:40,yOffset:40,paperX:20,paperY:0,paperW:210,paperH:148,margin:10,
-  width:80,rot:0,offU:0,offV:0,mirror:false,clip:true,cut:false,minLen:.5,rasterMin:.3,rasterMax:1.4,
+  width:80,rot:0,offU:0,offV:0,mirror:false,clip:true,cut:false,optimizePaths:false,minLen:.5,rasterMin:.3,rasterMax:1.4,
   rasterThreshold:240,rasterLevels:8,rasterAngle:0,rasterCross:false,rasterPenWidth:.4,
   zUp:15,zDown:10,fDraw:1200,fTravel:6000,fZ:1200,fLand:600,accel:800,home:true,pause:false};
 function img(w,h,pixel){const data=new Uint8ClampedArray(w*h*4);for(let y=0;y<h;y++)for(let x=0;x<w;x++){let v=typeof pixel==="function"?pixel(x,y):pixel;data.set(Array.isArray(v)?v:[v,v,v,255],4*(y*w+x));}return E.rasterFromRGBA(w,h,data);}
